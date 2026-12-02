@@ -861,8 +861,8 @@ function htmlToIndentedList(html, prefixCurriculumUrl="", maxDepth=2, maxItems=2
     const claudeButton = document.getElementById('openClaudeButton');
     if (copyButton) copyButton.addEventListener('click', copyAskFolderPrompt);
     if (chatgptButton) chatgptButton.addEventListener('click', () => openAskFolderChat(
-        'https://chatgpt.com/?m=' + encodeURIComponent('I will paste the prompt.'),
-        'https://chatgpt.com/?m='
+        'https://chatgpt.com/?q=' + encodeURIComponent('I will paste the prompt.'),
+        'https://chatgpt.com/?q='
     ));
     if (claudeButton) claudeButton.addEventListener('click', () => openAskFolderChat(
         'https://claude.ai/new?q=' + encodeURIComponent('I will paste the prompt.'),

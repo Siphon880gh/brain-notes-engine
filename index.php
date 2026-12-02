@@ -553,13 +553,13 @@
                 <div class="prompt-actions">
                     <button type="button" class="prompt-actions__copy" id="copyLargePromptButton">Copy prompt</button>
                     <span class="prompt-actions__open">Open in
-                        <button type="button" class="prompt-actions__chat is-disabled" id="openChatGPTButton" disabled aria-disabled="true" title="Copy the prompt first">
+                        <button type="button" class="prompt-actions__chat is-disabled" id="openChatGPTButton" data-wpt-web="chatgpt" disabled aria-disabled="true" title="Copy the prompt first">
                             <svg class="prompt-actions__icon" aria-hidden="true"><use href="#icon-chatgpt"></use></svg>
-                            ChatGPT
+                            ChatGPT (Web)
                         </button>
-                        <button type="button" class="prompt-actions__chat is-disabled" id="openClaudeButton" disabled aria-disabled="true" title="Copy the prompt first">
+                        <button type="button" class="prompt-actions__chat is-disabled" id="openClaudeButton" data-wpt-web="claude" disabled aria-disabled="true" title="Copy the prompt first">
                             <svg class="prompt-actions__icon" aria-hidden="true"><use href="#icon-claude"></use></svg>
-                            Claude
+                            Claude (Web)
                         </button>
                     </span>
                     <span id="ask-folder-handoff-hint" class="prompt-actions__hint" aria-live="polite">Copy the prompt first</span>
@@ -716,6 +716,7 @@
     <script src="assets/js/track-learning.js"></script>
     <script src="env/icon-rules.js"></script>
     <script src="env/icon-resolve.js"></script>
+    <script src="assets/js/prompt-targets.js" defer></script>
     <script src="assets/js/index.js"></script>
     <script src="assets/js/searchers.js"></script>
     <script src="assets/js/link-popover.js"></script>
@@ -812,13 +813,13 @@
                     <div class="practice-quiz__actions prompt-actions">
                         <button type="button" id="practice-quiz-copy" class="prompt-actions__copy">Copy prompt</button>
                         <span class="prompt-actions__open">Open in
-                            <button type="button" id="practice-quiz-chatgpt" class="prompt-actions__chat is-disabled" disabled aria-disabled="true" title="Copy the prompt first">
+                            <button type="button" id="practice-quiz-chatgpt" class="prompt-actions__chat is-disabled" data-wpt-web="chatgpt" disabled aria-disabled="true" title="Copy the prompt first">
                                 <svg class="prompt-actions__icon" aria-hidden="true"><use href="#icon-chatgpt"></use></svg>
-                                ChatGPT
+                                ChatGPT (Web)
                             </button>
-                            <button type="button" id="practice-quiz-claude" class="prompt-actions__chat is-disabled" disabled aria-disabled="true" title="Copy the prompt first">
+                            <button type="button" id="practice-quiz-claude" class="prompt-actions__chat is-disabled" data-wpt-web="claude" disabled aria-disabled="true" title="Copy the prompt first">
                                 <svg class="prompt-actions__icon" aria-hidden="true"><use href="#icon-claude"></use></svg>
-                                Claude
+                                Claude (Web)
                             </button>
                         </span>
                         <span id="practice-quiz-handoff-hint" class="prompt-actions__hint" aria-live="polite">Copy the prompt first</span>
