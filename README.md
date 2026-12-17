@@ -462,6 +462,40 @@ Now you're blocking direct access to the `app/` URL, getting bot protection, and
 
 > To remember: *Think the brain is protected and the notes are published.*
 
+### Link the Obsidian vault notes and set up npm run deploy
+
+The notes are not stored in the brain's `curriculum/` locally. On the Mac, each brain's `curriculum/` is only the viewer repo's stub (its `.gitignore`), and there is no symlink. Instead, the link is a path:
+
+- **Localhost:** `env/dir-snippets.php` (copied from `env/templates-<newbrain>/dir-snippets.php` by `npm run build-<newbrain>`) points `$DIR_SNIPPETS` at the Obsidian vault folder when the host is `localhost`. The vault is `.../_Obsidian MD/Document Vaults/Content-Published/<Name>/`, for example `Content-Published/Home/` for `homebrain`, `Dev/` for `devbrain`, `3d/`, `Biz/`, and `Health/`. The brain's git-ignored `.env` also has a `DIR_SNIPPETS` entry; never commit `.env`.
+- **Online:** the server's `app/<newbrain>/curriculum/` is a clone of the notes repo (GitHub for `devbrain`, GitLab `Siphon880gl` for the others), refreshed by `server-update.php` and by `npm run pull`.
+
+Each vault notes folder is its own git repo (`git init -b main` inside the folder itself, because `Document Vaults/` has a parent git repo). To link a new brain:
+
+1. Create the notes folder in the vault, e.g. `Content-Published/Home/`, and make it a git repo with a remote to its notes repo.
+2. In `env/templates-<newbrain>/dir-snippets.php`, set the `localhost` branch's `$DIR_SNIPPETS` to that folder's absolute path with a trailing slash, then run `npm run build-<newbrain>`.
+
+**Set up `npm run deploy` in the Obsidian folder.** The existing vault folders `Content-Published/Dev/`, `3d/`, `Biz/`, and `Health/` each have a `package.json` and a `server-update.php`. For a new brain:
+
+1. Copy `package.json` and `server-update.php` from a sibling notes folder (e.g. `Content-Published/Health/`) into the new notes folder.
+2. In `package.json`, change the `browserMac`, `browserPC`, and `browserLinux` URLs to the new subdomain, e.g. `https://homenotes.wengindustries.com/curriculum/server-update.php?secret=<passcode>`. Keep the same passcode the server script expects, and don't commit or share it anywhere public.
+3. In `server-update.php`, set `$npmBuildScript = "build-<newbrain>";` (e.g. `build-homebrain`).
+4. Commit and push both files to the notes repo, and make sure the server's `curriculum/` clone has them (it gets them on the next pull/reset).
+5. Keep `.gitignore` in the notes folder (`**/.DS_Store` and `upload-obs-img.log`), and keep `(SUPERPRIVATE)` notes out of git.
+
+The scripts in the vault `package.json`:
+- `commit`: stages everything and commits with a message listing the changed file names
+- `push` / `push:force`: pushes to `origin main` (normally / with `--force`)
+- `browserMac` (or `browserPC`, `browserLinux`): opens the online `curriculum/server-update.php`, which pulls the notes on the server and rebuilds the brain
+- `uploadDiffImages`: uploads changed Obsidian attachment images to the image host
+- `deploy:cloud-safe`: `commit`, `push`, open the server update page, upload images
+- `deploy:hard`: same, but force-pushes
+- `deploy`: runs `deploy:hard`
+
+To publish note changes, open a terminal in the Obsidian notes folder (in Obsidian: right click the folder → Reveal in Finder → New Terminal at Folder) and run:
+```
+npm run deploy
+```
+
 ### Icon Attributions
 - API icon on DevBrain is designed by:
 <a href="https://www.vecteezy.com/vector-art/8328554-api-icon-style" class="text-underline font-size-sm" target="_blank">API Icon Style</a> by <a href="https://www.vecteezy.com/members/circlontech" class="text-underline font-size-sm">Circlon Tech</a> on <a href="https://www.vecteezy.com" class="text-underline font-size-sm">IconScout</a>
