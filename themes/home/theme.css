@@ -1,0 +1,150 @@
+@import "../base.css";
+
+html[data-theme="home"] {
+  --theme-bg: #faf5ea;
+  --theme-fg: #3a2a1c;
+  --theme-muted: #7a6048;
+  --theme-title: #5a2e1a;
+  --theme-link: #9a4226;
+  --theme-link-hover: #6f2d18;
+  --theme-accent: #b5502f;
+  --theme-accent-contrast: #fffaf1;
+  --theme-surface: #fffdf7;
+  --theme-surface-2: #f3ead8;
+  --theme-border: #e3d3b6;
+  --theme-shadow: 0 10px 28px rgba(90, 46, 26, 0.08);
+  --theme-radius: 10px;
+  --theme-font: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --theme-heading-font: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --theme-banner-bg: #4f5a2c;
+  --theme-banner-fg: #fbf6e8;
+  --theme-banner-link: #f2d58a;
+  --theme-more-bg: #fffdf7;
+  --theme-explorer-fg: #6b4a2a;
+  --theme-file-hover: #f7ecd6;
+  --theme-folder-hover: #eef0dc;
+  --theme-btn-bg: #b5502f;
+  --theme-btn-hover: #94402a;
+  --theme-btn-fg: #fffaf1;
+  --theme-btn-ai: #6b7a3a;
+  --theme-btn-ai-hover: #566330;
+  --theme-btn-ai-fg: #ffffff;
+  --theme-btn-share: #c08a2e;
+  --theme-btn-share-hover: #a8741a;
+  --theme-btn-share-fg: #2a1d0c;
+  --theme-btn-folder: #5a2e1a;
+  --theme-btn-folder-hover: #432113;
+  --theme-btn-folder-fg: #fffaf1;
+  --theme-toc-bg: #b5502f;
+  --theme-mindmap-bg: #6b7a3a;
+  --theme-btn-mindmap-fg: #ffffff;
+  --theme-code-bg: #2f2419;
+  --theme-code-fg: #f6ecd9;
+  --theme-code-gutter: #261d14;
+  --theme-table-border: #e3d3b6;
+  --theme-table-head: #f3ead8;
+  --theme-table-stripe: #fbf6ec;
+  --theme-mark: #f6e3a8;
+  --theme-input-bg: #fffdf7;
+  --theme-input-fg: #3a2a1c;
+  --theme-input-border: #b5502f;
+  --theme-sticky-bg: #fffdf7;
+  --theme-divider: rgba(90, 46, 26, 0.16);
+  --theme-overlay: rgba(58, 42, 28, 0.48);
+  --theme-line-height: 1.65;
+}
+
+html[data-theme="home"] body {
+  background-color: var(--theme-bg);
+  background-image:
+    radial-gradient(circle at 0 0, rgba(181, 80, 47, 0.12), transparent 32%),
+    radial-gradient(circle at 100% 0, rgba(192, 138, 46, 0.14), transparent 30%);
+}
+
+html[data-theme="home"] .site-header::before {
+  content: "HOME  ·  KITCHEN  ·  PREPPING";
+  display: block;
+  margin: 0.85rem auto 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #6b7a3a;
+}
+
+html[data-theme="home"] .site-header::after {
+  content: "";
+  display: block;
+  height: 12px;
+  max-width: min(440px, 100%);
+  margin: 0.35rem auto 0;
+  background: url("assets/stitch.svg") center / 160px 12px repeat-x;
+}
+
+html[data-theme="home"] #title {
+  display: inline-block;
+  letter-spacing: -0.015em;
+  background: url("assets/jar.svg") left center / 0.95em no-repeat;
+  padding-left: 1.2em;
+}
+
+html[data-theme="home"] .hire-banner {
+  opacity: 1;
+  color: var(--theme-banner-fg);
+  background-color: var(--theme-banner-bg);
+  background-image: url("assets/wheat.svg"), url("assets/stitch.svg");
+  background-repeat: no-repeat, repeat-x;
+  background-position: 0.7rem center, left bottom;
+  background-size: 18px 18px, 160px 12px;
+  border-bottom: 3px solid #c08a2e;
+}
+
+html[data-theme="home"] .hire-banner a {
+  color: var(--theme-banner-link);
+}
+
+html[data-theme="home"] .hire-banner button {
+  color: inherit;
+}
+
+html[data-theme="home"] .card {
+  background-color: var(--theme-surface);
+  background-image: url("assets/pantry-jar.svg");
+  background-repeat: no-repeat;
+  background-position: right 16px bottom 16px;
+  background-size: 76px 76px;
+  border-color: #e3d3b6;
+  border-top: 3px solid #c08a2e;
+}
+
+html[data-theme="home"] #explore-header h2 {
+  background: url("assets/wheat.svg") left center / 1.15em no-repeat;
+  padding-left: 1.5em;
+}
+
+html[data-theme="home"] #searcher-input {
+  box-sizing: border-box;
+  max-width: 100%;
+  border-color: #b5502f;
+  background-image: url("assets/jar.svg");
+  background-repeat: no-repeat;
+  background-position: 8px center;
+  background-size: 14px 14px;
+  padding-left: 28px;
+}
+
+html[data-theme="home"] #bottom-bar {
+  background-color: #fffdf7;
+  background-image: url("assets/stitch.svg");
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: 160px 12px;
+  border: 1px solid #e3d3b6;
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgba(90, 46, 26, 0.08);
+  padding: 6px;
+}
+
+html[data-theme="home"] th {
+  font-family: var(--theme-heading-font);
+  font-weight: 600;
+}
