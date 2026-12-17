@@ -420,6 +420,48 @@ You can have `brains/brain1`, `brains/brain2`, `brains/brain3` then at the folde
 
 Then whenever you need to update the brain code, make sure everything is pushed to your Github/Gitlab, and at your remote server or localhost `brains/`, run `npm run pull-brains`, which will run pull at every brain.
 
+### Create a new brain brand of notes
+
+Example: creating `homebrain` (Home Economics & Prepping), published at `homenotes.wengindustries.com`. For another brain, replace `<newbrain>` (the app folder, e.g. `homebrain`) and `<subdomain>` (the site subdomain, e.g. `homenotes`).
+
+1. Copy `devbrain` as the new brain at `app/`:
+   ```
+   cd app
+   cp -R devbrain homebrain        # cp -R devbrain <newbrain>
+   ```
+2. Upload `homebrain` (`<newbrain>`) online to `app/` on the server.
+3. Ask Grok Bot, locally, at a codebase containing all the brains (like at `app/`):
+   ```
+   Look at all the brains like devbrain and the pull brains script. We need env/ setup done for homebrain. it's about home economics and prepping. Needs another theme
+   ```
+   This sets up `env/` for the new brain (its `env/templates-<newbrain>/` folder, the `build-<newbrain>` script, a fitting theme, and the `pull-brains` / `install-brains` scripts in `app/package.json`).
+4. At `eco/` (a sibling of `app/`), create the subdomain vhost from another brain's vhost, like the one for `codernotes`:
+   ```
+   cd eco
+   cp vhost.subdomain-brainnotes-codernotes.wengindustries.com-php.conf vhost.subdomain-brainnotes-homenotes.wengindustries.com-php.conf
+   ```
+   Then replace the text `codernotes` → `homenotes` and `devbrain` → `homebrain` (in general `<subdomain>` and `<newbrain>`). Afterwards the new file's `server_name` is `homenotes.wengindustries.com` and its `root` is `.../app/homebrain`.
+5. At the main vhost (the `wengindustries.com` vhost on the server), make sure it includes/references the new conf file from the previous step, next to the other brain includes such as the one for `codernotes`:
+   ```
+   include /home/wengindustries/htdocs/wengindustries.com/eco/vhost.subdomain-brainnotes-codernotes.wengindustries.com-php.conf;
+   include /home/wengindustries/htdocs/wengindustries.com/eco/vhost.subdomain-brainnotes-homenotes.wengindustries.com-php.conf;
+   ```
+6. At the main vhost, block direct access to `app/homebrain` (`app/<newbrain>`), where it's easier to scrape. Go to the main vhost and block it like the other brains are blocked:
+   ```nginx
+       location ^~ /app/homebrain/ {
+           return 404;
+       }
+   ```
+7. As root user in an SSH session, reload nginx:
+   ```
+   systemctl reload nginx
+   ```
+8. At Cloudflare, under the `wengindustries.com` domain, add a DNS record: CNAME `homenotes` (`<subdomain>`, not `homebrain`) → `wengindustries.com`, and make sure it's **Proxied** (orange cloud).
+
+Now you're blocking direct access to the `app/` URL, getting bot protection, and blocking your IP from being sniffed for more scraping.
+
+> To remember: *Think the brain is protected and the notes are published.*
+
 ### Icon Attributions
 - API icon on DevBrain is designed by:
 <a href="https://www.vecteezy.com/vector-art/8328554-api-icon-style" class="text-underline font-size-sm" target="_blank">API Icon Style</a> by <a href="https://www.vecteezy.com/members/circlontech" class="text-underline font-size-sm">Circlon Tech</a> on <a href="https://www.vecteezy.com" class="text-underline font-size-sm">IconScout</a>
