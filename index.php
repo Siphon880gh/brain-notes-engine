@@ -19,7 +19,7 @@
   // That file is copied from env/templates-* by npm run build-*.
   // "showThemeSwitcher": true adds a top-right theme control.
   // "showNightDaySwitcher": true adds a Day/Night control beside it.
-  $allowedThemes = ['generic', 'soft-cards', 'terminal', 'classic', '3d-games', 'business', 'health'];
+  $allowedThemes = ['generic', 'soft-cards', 'terminal', 'classic', '3d-games', 'business', 'health', 'home'];
   $themeId = 'generic';
   $showThemeSwitcher = false;
   $showNightDaySwitcher = false;

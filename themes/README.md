@@ -21,6 +21,7 @@ Switch the homepage look by changing one key in `env/config.json` (copied from `
 | `3d-games` | Charcoal studio HUD. Cyan, lime, and orange. Mesh, gamepad, and wireframe cube. |
 | `business` | Finance desk. Navy, charcoal, gold, and grey. Ledger grid, skyline, coin, and chart. |
 | `health` | Clinic. Green, teal, white, and calm blue. Heart, pulse, leaf, and plus. |
+| `home` | Warm pantry. Cream, terracotta, olive, and wheat. Stitched seam, mason jar, wheat stalks, and a pantry jar. Used by homebrain. |
 
 Unknown or missing values fall back to `generic`. The manifest default remains `classic`, which is what `env/config.json` ships with.
 
@@ -48,7 +49,7 @@ Tip: copy `themes/generic/` as a starting point, then override tokens (`--theme-
 
 ## Ornament license
 
-Icons and patterns under `themes/3d-games/assets/`, `themes/business/assets/`, and `themes/health/assets/` are original drawings made for this project and released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). No copyrighted game art or stock imagery is included. The health plus is a generic clinic mark, not the Red Cross emblem. The coin is a generic disc, not a currency trademark.
+Icons and patterns under `themes/3d-games/assets/`, `themes/business/assets/`, `themes/health/assets/`, and `themes/home/assets/` are original drawings made for this project and released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). No copyrighted game art or stock imagery is included. The health plus is a generic clinic mark, not the Red Cross emblem. The coin is a generic disc, not a currency trademark.
 
 ## Files
 

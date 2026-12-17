@@ -34,6 +34,11 @@
       "id": "health",
       "name": "Health & Wellness",
       "description": "Clinic palette of green, teal, white, and calm blue with a heart, pulse, leaf, and plus."
+    },
+    {
+      "id": "home",
+      "name": "Home Economics & Prepping",
+      "description": "Warm pantry palette of cream, terracotta, olive, and wheat with a stitched seam, mason jar, wheat stalks, and a pantry jar."
     }
   ],
   "default": "classic"
