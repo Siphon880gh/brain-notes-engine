@@ -47,6 +47,7 @@ var app = {
         this.setupExpandAllFolders._init()
         window.lastClickedNote = null;
         this.setupJumpToTopics._init();
+        this.setupScrollArrows();
         this.setupExpandNote();
         this.setupRandomNote._init();
         this.setupQuizModal();
@@ -469,6 +470,117 @@ var app = {
         }, // jumpToTopics
 
     }, // setupJumpToTopics
+
+    /**
+     * Floating up/down arrows at the bottom-right corner
+     * Up: to the opened lesson (even if collapsed), or to the page top when there's no lesson or already at it
+     * Down: to the opened lesson's row in the topics, opening its folders up to the root; otherwise to the start of the topics
+     * Each arrow folds away when it would do nothing
+     */
+    setupScrollArrows: function() {
+        const upBtn = document.getElementById("scroll-arrow-up");
+        const downBtn = document.getElementById("scroll-arrow-down");
+        if (!upBtn || !downBtn) return;
+
+        const THRESHOLD = 24;
+        const LESSON_GAP = 10;
+
+        const behavior = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+        const maxScroll = () => Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+        const pageTopOf = (el) => el.getBoundingClientRect().top + window.scrollY;
+        // Near the page bottom the browser can't reach the target, so compare with where it actually lands
+        const isAt = (top) => Math.abs(window.scrollY - Math.min(Math.max(top, 0), maxScroll())) <= THRESHOLD;
+
+        const openedLesson = () => {
+            const side = document.getElementById("side-a");
+            return side && !side.classList.contains("hidden") ? side : null;
+        };
+
+        const upTarget = () => {
+            const lesson = openedLesson();
+            if (lesson) {
+                const top = Math.max(pageTopOf(lesson) - LESSON_GAP, 0);
+                if (window.scrollY > top + THRESHOLD) return top;
+            }
+            return 0;
+        };
+
+        const lessonRow = () => {
+            if (!openedLesson() || typeof findCurrentNoteRow !== "function") return null;
+            return findCurrentNoteRow();
+        };
+
+        const topicsStart = () => document.getElementById("side-b");
+
+        const isRowInView = (row) => {
+            // A row inside a closed folder has no boxes
+            if (!row.getClientRects().length) return false;
+            const rect = row.getBoundingClientRect();
+            return rect.top >= 0 && rect.bottom <= window.innerHeight;
+        };
+
+        const setHidden = (button, hidden) => {
+            button.classList.toggle("scroll-arrow--hidden", hidden);
+            if (hidden) {
+                button.setAttribute("aria-hidden", "true");
+                button.setAttribute("tabindex", "-1");
+                if (document.activeElement === button) button.blur();
+            } else {
+                button.removeAttribute("aria-hidden");
+                button.removeAttribute("tabindex");
+            }
+        };
+
+        const update = () => {
+            const top = upTarget();
+            const upToLesson = top > 0;
+            setHidden(upBtn, !upToLesson && window.scrollY <= THRESHOLD);
+            upBtn.title = upToLesson ? "Scroll to lesson" : "Scroll to top";
+            upBtn.setAttribute("aria-label", upBtn.title);
+
+            const row = lessonRow();
+            const start = topicsStart();
+            if (row) {
+                setHidden(downBtn, isRowInView(row));
+                downBtn.title = "Scroll to lesson in topics";
+            } else {
+                setHidden(downBtn, !start || isAt(pageTopOf(start)));
+                downBtn.title = "Scroll to topics";
+            }
+            downBtn.setAttribute("aria-label", downBtn.title);
+        };
+
+        let frame = null;
+        const scheduleUpdate = () => {
+            if (frame) return;
+            frame = requestAnimationFrame(() => {
+                frame = null;
+                update();
+            });
+        };
+
+        upBtn.addEventListener("click", () => {
+            window.scrollTo({ top: upTarget(), behavior: behavior() });
+        });
+
+        downBtn.addEventListener("click", () => {
+            if (lessonRow() && typeof goToItem === "function") {
+                goToItem();
+            } else {
+                const start = topicsStart();
+                if (start) window.scrollTo({ top: Math.max(pageTopOf(start), 0), behavior: behavior() });
+            }
+        });
+
+        window.addEventListener("scroll", scheduleUpdate, { passive: true });
+        window.addEventListener("resize", scheduleUpdate);
+        document.addEventListener("noteOpened", scheduleUpdate);
+        // Opening or closing folders and collapsing the lesson move things without scrolling
+        if (typeof ResizeObserver === "function") {
+            new ResizeObserver(scheduleUpdate).observe(document.body);
+        }
+        update();
+    }, // setupScrollArrows
 
     setupRandomNote: {
         _init: function() {

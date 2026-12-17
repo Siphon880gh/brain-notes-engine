@@ -222,6 +222,15 @@
             </button>
         </div>
     </div>
+
+    <div id="scroll-arrows" class="scroll-arrows">
+        <button type="button" id="scroll-arrow-up" class="scroll-arrow scroll-arrow--hidden" aria-label="Scroll to top" title="Scroll to top" aria-hidden="true" tabindex="-1">
+            <span class="fas fa-arrow-up" aria-hidden="true"></span>
+        </button>
+        <button type="button" id="scroll-arrow-down" class="scroll-arrow scroll-arrow--hidden" aria-label="Scroll to topics" title="Scroll to topics" aria-hidden="true" tabindex="-1">
+            <span class="fas fa-arrow-down" aria-hidden="true"></span>
+        </button>
+    </div>
     
     <div class="site-header mx-auto">
         <h1 id="title" class="clickable"><?php include 'env/title.php'; ?></h1>

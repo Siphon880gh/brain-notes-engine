@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "roboto",
+        "createdAt": "2026-12-17T10:18:55.326Z",
+        "reason": "user confirmed: existing generic theme font, predates this change"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-17T10:18:55.705Z",
+        "reason": "user confirmed: existing classic theme font, predates this change"
+      }
+    ]
+  }
+}
