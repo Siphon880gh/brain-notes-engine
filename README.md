@@ -429,7 +429,7 @@ Example: creating `homebrain` (Home Economics & Prepping), published at `homenot
    cd app
    cp -R devbrain homebrain        # cp -R devbrain <newbrain>
    ```
-   The copy's `curriculum/` is still the viewer stub (`.gitignore` only). Notes live in a separate repo. Fill `curriculum/` using **Link the Obsidian vault notes and set up npm run deploy** below: init and push the Obsidian folder, then clone that repo into the brain's `curriculum/`.
+   The copy's `curriculum/` is still the viewer stub (`.gitignore` only). Notes live in a separate repo. Fill `curriculum/` using **Link the Obsidian vault notes and set up npm run deploy** below: init and push the Obsidian folder, clone that repo into the brain's `curriculum/`, then `npm run deploy`.
 2. Upload `homebrain` (`<newbrain>`) online to `app/` on the server.
 3. Ask Grok Bot, locally, at a codebase containing all the brains (like at `app/`):
    ```
@@ -499,8 +499,13 @@ Each vault notes folder is its own git repo (`git init -b main` inside the folde
    ```
    Use the GitHub SSH URL when the notes repo is on GitHub. Do the same clone in `app/<newbrain>/` on the server. Make sure the clone user can SSH to GitHub or GitLab. After cloning as root on the server, `chown -R wengindustries:wengindustries curriculum`.
 9. In `app/<newbrain>/` on the server, run `npm run build-<newbrain>` so the site reads the cloned notes.
+10. Make sure to `npm run deploy`. Open a terminal in the Obsidian notes folder (right click the folder → Reveal in Finder → New Terminal at Folder) and run:
+    ```
+    npm run deploy
+    ```
+    That commits and pushes the notes, opens the online `curriculum/server-update.php`, and rebuilds the brain on the server.
 
-After that first clone, publish later note changes with `npm run deploy` in the Obsidian folder.
+After that first deploy, publish later note changes the same way: `npm run deploy` in the Obsidian folder.
 
 The scripts in the vault `package.json`:
 - `commit`: stages everything and commits with a message listing the changed file names
