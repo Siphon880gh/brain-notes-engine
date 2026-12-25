@@ -1,6 +1,6 @@
 # Quiz CSV files in DevBrain
 
-DevBrain can surface quiz data alongside your notes. Add a CSV file to a folder in `curriculum/`, rebuild, and readers can copy that CSV into [Weng's Quiz app](https://wengindustries.com/app/quiz-gsheet) to be quizzed on the topics in that folder.
+DevBrain can surface quiz data alongside your notes. Add a CSV file to a folder in `curriculum/`, rebuild, and readers can take that quiz in the notes app. The dedicated [Weng's Quiz app](https://wengindustries.com/app/quiz-gsheet) stays available as an optional second path.
 
 ## Filename pattern
 
@@ -12,7 +12,7 @@ ppc-pruning.quiz.csv
 ai-film.quiz.csv
 ```
 
-The `.quiz.csv` suffix is required for quiz modal behavior. Regular `.csv` files (without `.quiz.`) are also supported—they open as notes with a rendered table (see [README.md](README.md) Organizing section).
+The `.quiz.csv` suffix is required for in-app quiz behavior. Regular `.csv` files (without `.quiz.`) are also supported—they open as notes with a rendered table (see [README.md](README.md) Organizing section).
 
 ## Where to put files
 
@@ -32,16 +32,17 @@ After adding or editing a quiz file, rebuild the brain (for example `npm run bui
 
 - The topic tree shows the file without the `.quiz.csv` suffix (e.g. `seo-basics`).
 - A purple **Quiz** pill marks the row as a quiz, not a note.
+- Every ancestor folder of a quiz shows a quiz icon on the folder name. Hovering the icon shows **Has quiz**.
+- Clicking that icon opens the folders down to the quiz and scrolls to it. Clicking it again collapses those quiz folders up to the clicked folder.
 - **Random Note** and the note count ignore quiz rows; they only apply to regular notes.
 
 ## How readers use it
 
 1. Click the quiz row in the topic navigator.
-2. A modal opens with the full CSV and short instructions.
-3. Click **Copy CSV**, then **Open Quiz App** (opens https://wengindustries.com/app/quiz-gsheet in a new tab).
-4. Paste the CSV into the quiz app to start quizzing on that folder's topics.
+2. The note panel starts the quiz in this app, one question at a time.
+3. If you want to take the quiz at the dedicated app, use that option on the quiz page, copy the CSV, and open [Weng's Quiz app](https://wengindustries.com/app/quiz-gsheet/gsheets/_Special%20-%20User%20Provides/Intake.php).
 
-Quiz files do not open in the main note panel; they always use the quiz modal.
+Quiz files open in the main note panel as an in-app quiz. They do not render as a Markdown note.
 
 ## Quiz an open lesson
 
@@ -49,11 +50,11 @@ Open any lesson, then click **Practice** and choose **Quiz**. The panel fills a 
 
 The chatbot asks how many questions you want, which formats, and how hard. It waits for your answers before it grades you. A suggested reply is on the panel to copy: `1. 10. 2. You choose. 3. A Mix.` That means 10 questions, the chatbot picks the formats, and mixed difficulty. After the grade report, it prints CSV for [Weng's Quiz app](https://wengindustries.com/app/quiz-gsheet/gsheets/_Special%20-%20User%20Provides/Intake.php). Reply `export` if you want that CSV without finishing the chat quiz.
 
-Paste the CSV on the quiz app’s intake page. Column layout is below.
+Paste the CSV into **Intake the CSV here** on the Practice panel to take it in this app. If you want the dedicated quiz app, paste the same CSV on its intake page. Column layout is below.
 
 ## CSV content
 
-The quiz app reads a header row, then one row per question. Columns A–F are fixed by position. From column G on, a header that begins with `Choice` is an answer, and a header that contains `Hint` is a hint. The same layout is what `*.quiz.csv` files and the Practice → Quiz prompt both target. DevBrain does not validate or transform the CSV; it displays a quiz file as-is for copy/paste.
+The in-app quiz and the dedicated quiz app both read a header row, then one row per question. Columns A–F are fixed by position. From column G on, a header that begins with `Choice` is an answer, and a header that contains `Hint` is a hint. The same layout is what `*.quiz.csv` files and the Practice → Quiz prompt both target.
 
 Further app behavior is in the [quiz-gsheet GitHub repo](https://github.com/Siphon880gh/quiz-gsheet). The sample file there is `gsheets/Test/sample-quiz.csv`.
 
@@ -109,7 +110,7 @@ Application Programming Interface",Did you remember correctly?,Flash card,1,Yes,
 
 ## Private folders
 
-Quiz files inside a `(PRIVATE)` folder or `PRIVATE` folder follow the same password rules as private notes. If the reader is not logged in, they are prompted to authenticate; after login, the quiz modal opens with the CSV content.
+Quiz files inside a `(PRIVATE)` folder or `PRIVATE` folder follow the same password rules as private notes. If the reader is not logged in, they are prompted to authenticate; after login, the in-app quiz opens.
 
 ## For developers
 
@@ -117,9 +118,11 @@ Quiz files inside a `(PRIVATE)` folder or `PRIVATE` folder follow the same passw
 |-------|------|
 | [`cache_data.js`](cache_data.js) | Includes `*.quiz.csv` in the curriculum scan |
 | [`cache_render.js`](cache_render.js) | Renders `is-quiz` rows, `data-quiz="1"`, and the Quiz pill |
-| [`index.php`](index.php) | `#quizModal` markup |
+| [`index.php`](index.php) | `#quizModal` markup for the dedicated-app CSV option |
 | [`assets/js/index.js`](assets/js/index.js) | `openQuiz()`, click routing, copy/open buttons |
-| [`assets/js/game.js`](assets/js/game.js) | Practice → Quiz prompt, copy, and ChatGPT/Claude links |
+| [`assets/js/quiz-player.js`](assets/js/quiz-player.js) | In-app quiz player and ancestor folder icons |
+| [`assets/css/quiz-player.css`](assets/css/quiz-player.css) | Quiz player and folder-icon styles |
+| [`assets/js/game.js`](assets/js/game.js) | Practice → Quiz prompt, copy, ChatGPT/Claude links, and in-app CSV intake |
 | [`local-open.php`](local-open.php) | Serves file content by cached id (same as notes) |
 
 More implementation detail: [`LLM_CODE_REFERENCE-features.md`](LLM_CODE_REFERENCE-features.md) (Quiz CSV Files section).

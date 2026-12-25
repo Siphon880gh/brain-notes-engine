@@ -133,7 +133,7 @@ var app = {
 
         const noteLabel = (el) => {
             const clone = el.cloneNode(true);
-            clone.querySelectorAll(".custom-icon, .quiz-pill, .csv-pill").forEach((node) => node.remove());
+            clone.querySelectorAll(".custom-icon, .quiz-pill, .csv-pill, .kanban-folder-jump, .quiz-folder-jump").forEach((node) => node.remove());
             return clone.textContent.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
         };
 
@@ -699,7 +699,17 @@ function openQuiz(id) {
 
             document.getElementById('quizCsvText').value = csvContent;
             document.getElementById('quizModalLabel').textContent = 'Quiz: ' + title;
-            document.getElementById('quizModal').modal('show');
+
+            if (typeof startInAppQuiz === 'function') {
+                startInAppQuiz({
+                    title: title,
+                    csv: csvContent,
+                    noteId: id,
+                    summaryInnerEl: document.getElementById('summary-inner')
+                });
+            } else {
+                document.getElementById('quizModal').modal('show');
+            }
 
             document.getElementById('copyQuizCsvButton').onclick = function() {
                 const textarea = document.getElementById('quizCsvText');

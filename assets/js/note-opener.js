@@ -39,7 +39,7 @@ function shareTutorialSection(trailingHash) {
 
 function noteRowLabel(el) {
     const clone = el.cloneNode(true);
-    clone.querySelectorAll(".custom-icon, .quiz-pill, .csv-pill").forEach((node) => node.remove());
+    clone.querySelectorAll(".custom-icon, .quiz-pill, .csv-pill, .kanban-folder-jump, .quiz-folder-jump").forEach((node) => node.remove());
     return clone.textContent.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
 }
 
@@ -893,6 +893,7 @@ function openNote(id) {
             if (/\.csv$/i.test(rawFilename) && !/\.quiz\.csv$/i.test(rawFilename)) {
                 const summaryInnerEl = parent.document.querySelector("#summary-inner");
                 summaryInnerEl.classList.remove("kanban-note-open");
+                summaryInnerEl.classList.remove("quiz-note-open");
                 renderCsvAsNote({ csvContent: summary || '', title: rawFilename, summaryInnerEl });
                 return;
             }
@@ -944,6 +945,7 @@ function openNote(id) {
             let summaryInnerEl = parent.document.querySelector("#summary-inner");
             summaryInnerEl.classList.remove("hidden");
             summaryInnerEl.classList.remove("kanban-note-open");
+            summaryInnerEl.classList.remove("quiz-note-open");
 
             if (typeof renderKanbanBoard === "function" && renderKanbanBoard({
                 markdown: summary,

@@ -79,7 +79,7 @@
 
   function plainName(nameEl) {
     var clone = nameEl.cloneNode(true);
-    var removable = clone.querySelectorAll(".custom-icon, .quiz-pill, .csv-pill, .fa-folder");
+    var removable = clone.querySelectorAll(".custom-icon, .quiz-pill, .csv-pill, .fa-folder, .kanban-folder-jump, .quiz-folder-jump");
     for (var i = 0; i < removable.length; i++) removable[i].parentNode.removeChild(removable[i]);
     return clone.textContent.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
   }

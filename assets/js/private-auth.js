@@ -479,7 +479,7 @@ class PrivateAuthManager {
     labelOf(nameEl) {
         if (!nameEl) return '';
         const clone = nameEl.cloneNode(true);
-        clone.querySelectorAll('.custom-icon, .quiz-pill, .csv-pill, .fa-folder, .fas, .note-item-buttons').forEach((node) => node.remove());
+        clone.querySelectorAll('.custom-icon, .quiz-pill, .csv-pill, .fa-folder, .fas, .note-item-buttons, .kanban-folder-jump, .quiz-folder-jump').forEach((node) => node.remove());
         return clone.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
     }
 

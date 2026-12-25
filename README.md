@@ -54,7 +54,7 @@ You can contribute knowledge to Weng's notes at:
 
 ## Organizing the folders and files
 
-Folders of MD files. For a beefed up version that is more than MD files, you can have `.json` files, plain `.csv` files (rendered as tables in the note panel), or quiz CSV files named `*.quiz.csv` (see [README - Quizzing.md](README%20-%20Quizzing.md)). Take a look at JSON Example section below. Place these in curriculum/.
+Folders of MD files. For a beefed up version that is more than MD files, you can have `.json` files, plain `.csv` files (rendered as tables in the note panel), quiz CSV files named `*.quiz.csv` (see [README - Quizzing.md](README%20-%20Quizzing.md)), or kanban boards named `kanban.md` or `*.kanban.md`. Take a look at JSON Example section below. Place these in curriculum/.
 
 Note that the curriculum at this repo is empty but the deployed app still renders content at <a target="_blank" href="https://wengindustry.com/tools/devbrain/">the demo (developer notees)</a>. For the curriculum content, visit my [Coding Snipppets and Guides repository](https://github.com/Siphon880gh/devbrain). I chose to separate the content so people can contribute guides and snippets more easily. My deployment server automatically combines this repo with the curriculum repo as a pipeline. This applies to my 3d notes and business notes as well.
 
@@ -79,15 +79,23 @@ Note that the curriculum at this repo is empty but the deployed app still render
 
 ### Quiz CSV files
 
-Add `*.quiz.csv` files (e.g. `seo-basics.quiz.csv`) to quiz readers on folder topics via [Weng's Quiz app](https://wengindustries.com/app/quiz-gsheet). They show in the topic tree with a Quiz pill; clicking opens a modal to copy the CSV and open the quiz app.
+Add `*.quiz.csv` files (e.g. `seo-basics.quiz.csv`) to quiz readers on folder topics. They show in the topic tree with a Quiz pill. Clicking a quiz starts it in the note panel. Ancestor folders show a quiz icon; hover says **Has quiz**. Click the icon to open folders down to the quiz, and click it again to collapse those folders.
 
-On an open lesson, **Practice → Quiz** builds a prompt for ChatGPT or Claude. After it grades you, the reply includes CSV you can paste into the quiz app.
+If you want to take the quiz at the dedicated app, that option is on the quiz itself and opens [Weng's Quiz app](https://wengindustries.com/app/quiz-gsheet).
+
+On an open lesson, **Practice → Quiz** builds a prompt for ChatGPT or Claude. After it grades you, the reply includes CSV you can paste into the in-app intake, or into the dedicated quiz app.
 
 Regular `.csv` files (not ending in `.quiz.csv`) also appear in the topic tree and open like notes: the panel shows **This is the data:** followed by the CSV rendered as a table.
 
 Full quiz workflow, filename rules, private-folder behavior, and developer pointers:
 
 [README - Quizzing.md](README%20-%20Quizzing.md)
+
+### Kanban boards
+
+Name a board `kanban.md`, or end the filename with `.kanban.md` (for example `launch.kanban.md`). The reader shows a Trello-like board instead of a Markdown list. Cards start in the column from the file, or in **To Do** if they have no column. Dragging a card saves the new place in this browser.
+
+If a folder contains a kanban board, that folder and every parent folder show a kanban icon. Hover says **Has Kanban board**. Click the icon to open folders down to the board; click it again to collapse those folders.
 
 ### Custom sort and categories (`sortspec.md`)
 

@@ -124,6 +124,7 @@
 
     <link href="assets/css/game.css" rel="stylesheet">
     <link href="<?php echo brainAssetUrl('assets/css/kanban-board.css'); ?>" rel="stylesheet">
+    <link href="<?php echo brainAssetUrl('assets/css/quiz-player.css'); ?>" rel="stylesheet">
     <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" /> -->
 
     <!-- jQuery -->
@@ -600,7 +601,7 @@
             </button>
             </div>
             <div class="modal-body">
-            <p>Copy the quiz CSV below and paste it into <a href="https://wengindustries.com/app/quiz-gsheet/gsheets/_Special%20-%20User%20Provides/Intake.php" target="_blank" rel="noopener noreferrer">Weng's Quiz app</a> to be quizzed on all the topics in this folder.</p>
+            <p>If you want to take the quiz at my dedicated app, copy the CSV below and paste it into <a href="https://wengindustries.com/app/quiz-gsheet/gsheets/_Special%20-%20User%20Provides/Intake.php" target="_blank" rel="noopener noreferrer">Weng's Quiz app</a>.</p>
             <textarea id="quizCsvText" class="form-control mx-auto w-full" rows="10" readonly></textarea>
             </div>
             <div class="modal-footer text-center">
@@ -727,6 +728,7 @@
     <script src="assets/js/encryption.js"></script>
     <script src="assets/js/private-auth.js"></script>
     <script src="<?php echo brainAssetUrl('assets/js/kanban-board.js'); ?>"></script>
+    <script src="<?php echo brainAssetUrl('assets/js/quiz-player.js'); ?>"></script>
     <script src="<?php echo brainAssetUrl('assets/js/note-opener.js'); ?>"></script>
     <script src="assets/js/mindmap.js"></script>
     <script src="assets/js/theme-enhancer.js"></script>

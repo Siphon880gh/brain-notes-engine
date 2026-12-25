@@ -606,7 +606,7 @@
 
     function kanbanFileLabel(fileEl) {
         const clone = fileEl.cloneNode(true);
-        clone.querySelectorAll(".custom-icon, .quiz-pill, .csv-pill, .kanban-folder-jump").forEach(function (node) {
+        clone.querySelectorAll(".custom-icon, .quiz-pill, .csv-pill, .kanban-folder-jump, .quiz-folder-jump").forEach(function (node) {
             node.remove();
         });
         return clone.textContent.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
