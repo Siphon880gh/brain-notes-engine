@@ -397,6 +397,8 @@ If you have the repositories at different git repo services, you’ll have to te
 
 You also want to update the urls.json at the root of env/ and their template subfolders. This is because the url is used for “See what’s changed” and when sharing note link, and opening internal note mentions.
 
+On the new server, set each brain's `.env` `DIR_SNIPPETS` to `curriculum/`. A copied Mac `.env` still has the Google Drive vault path, such as `DIR_SNIPPETS="/Users/wengffung/Library/CloudStorage/GoogleDrive-siphon880g@gmail.com/My Drive/_Obsidian MD/Document Vaults/Content-Published/Home/"`. Remote can just be `DIR_SNIPPETS="curriculum/"`. `npm run deploy` rebuilds the online cache with `node cache_data.js`, which reads `DIR_SNIPPETS` from `.env`.
+
 ### Local Development Migrations
 
 If your computer or local development changed, or you downlaoded from my repo, the frontend needs to be adjusted to point to your local copy of curriculum. I've kept the inside curriculum/ and the frontend as two separate repos. You adjust this at env/template-WHICH_BRAIN/dir-snippets.php and where it detects the host is local:
@@ -467,7 +469,21 @@ Now you're blocking direct access to the `app/` URL, getting bot protection, and
 
 Copying `devbrain` leaves `curriculum/` empty of notes. The brain repo only keeps a stub there (`.gitignore`). Notes are a separate git repo.
 
-- **Localhost:** `env/dir-snippets.php` (copied from `env/templates-<newbrain>/dir-snippets.php` by `npm run build-<newbrain>`) points `$DIR_SNIPPETS` at the Obsidian vault folder when the host is `localhost`. The vault is `.../_Obsidian MD/Document Vaults/Content-Published/<Name>/`, for example `Content-Published/Home/` for `homebrain`, `Dev/` for `devbrain`, `3d/`, `Biz/`, and `Health/`. The brain's git-ignored `.env` also has a `DIR_SNIPPETS` entry; never commit `.env`.
+- **Localhost:** `env/dir-snippets.php` (copied from `env/templates-<newbrain>/dir-snippets.php` by `npm run build-<newbrain>`) points `$DIR_SNIPPETS` at the Obsidian vault folder when the host is `localhost`. The vault is `.../_Obsidian MD/Document Vaults/Content-Published/<Name>/`, for example `Content-Published/Home/` for `homebrain`, `Dev/` for `devbrain`, `3d/`, `Biz/`, and `Health/`. The Mac `.env` `DIR_SNIPPETS` is that same vault path, because local `npm run build-<newbrain>` runs `node cache_data.js`, which reads `DIR_SNIPPETS` from `.env`. Never commit `.env`.
+- **Server `.env`:** after the copied brain is uploaded, `app/<newbrain>/.env` on the server still contains the Mac Google Drive path from localhost. Set `DIR_SNIPPETS="curriculum/"`. The other brains on the server already use that relative path. `npm run deploy` from the Obsidian folder opens the online `curriculum/server-update.php`, which rebuilds the cache with `npm run build-<newbrain>`. That rebuild runs `node cache_data.js`, which reads `DIR_SNIPPETS` from `.env`. With `curriculum/` in the server `.env`, the rebuild scans the cloned notes. With the Mac path still in the server `.env`, the rebuild scans that local path on the server.
+
+Local `.env` can look like:
+
+```
+DIR_SNIPPETS="/Users/wengffung/Library/CloudStorage/GoogleDrive-siphon880g@gmail.com/My Drive/_Obsidian MD/Document Vaults/Content-Published/Home/"
+```
+
+Remote `.env` can just be:
+
+```
+DIR_SNIPPETS="curriculum/"
+```
+
 - **Brain `curriculum/`:** after the notes repo is pushed, clone it into the new brain folder, both locally and on the server. Online, that clone is refreshed by `server-update.php` and by `npm run pull`. Coding notes clone from GitHub; the other subjects clone from GitLab `Siphon880gl`.
 
 Each vault notes folder is its own git repo (`git init -b main` inside the folder itself, because `Document Vaults/` has a parent git repo). Coding notes go on GitHub (`Siphon880gh/<newbrain>`). Other subjects go on GitLab (`Siphon880gl/<newbrain>`).
@@ -498,12 +514,12 @@ Each vault notes folder is its own git repo (`git init -b main` inside the folde
    cd homebrain && git clone git@gitlab.com:Siphon880gl/homebrain.git curriculum
    ```
    Use the GitHub SSH URL when the notes repo is on GitHub. Do the same clone in `app/<newbrain>/` on the server. Make sure the clone user can SSH to GitHub or GitLab. After cloning as root on the server, `chown -R wengindustries:wengindustries curriculum`.
-9. In `app/<newbrain>/` on the server, run `npm run build-<newbrain>` so the site reads the cloned notes.
+9. On the server, edit `app/<newbrain>/.env` and set `DIR_SNIPPETS="curriculum/"`. The uploaded `.env` still has the Mac Google Drive path from localhost, such as `DIR_SNIPPETS="/Users/wengffung/Library/CloudStorage/GoogleDrive-siphon880g@gmail.com/My Drive/_Obsidian MD/Document Vaults/Content-Published/Home/"`. Then run `npm run build-<newbrain>` so the site reads the cloned notes. `node cache_data.js` in that build reads `DIR_SNIPPETS` from `.env`.
 10. Make sure to `npm run deploy`. Open a terminal in the Obsidian notes folder (right click the folder → Reveal in Finder → New Terminal at Folder) and run:
     ```
     npm run deploy
     ```
-    That commits and pushes the notes, opens the online `curriculum/server-update.php`, and rebuilds the brain on the server.
+    That commits and pushes the notes, opens the online `curriculum/server-update.php`, and rebuilds the brain on the server. The rebuild runs `node cache_data.js`, which reads `DIR_SNIPPETS` from the server `.env`, so that value must be `curriculum/`.
 
 After that first deploy, publish later note changes the same way: `npm run deploy` in the Obsidian folder.
 

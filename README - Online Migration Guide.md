@@ -28,6 +28,7 @@ The curriculum path (because you're keeping curriculum in a separate git so peop
 - You have a copy of the curriculum folder at both your local computer and the remote server.
 - For the local computer, you could have the curriculum folder inside a Obsidian Document Vaults folder. This is so you can push from computer when you make note changes.
 - For the remote server, it's recommended you have a curriculum/ relative folder in the brain, and that curriculum/ folder is gitignored. This is so that curriculum/server-update.php can run shell git commands to pull from Github.com/Gitlab.com
+- On the remote server, set `.env` to `DIR_SNIPPETS="curriculum/"`. Copying the brain from the Mac leaves the local Google Drive path in `.env`. Local can look like `DIR_SNIPPETS="/Users/wengffung/Library/CloudStorage/GoogleDrive-siphon880g@gmail.com/My Drive/_Obsidian MD/Document Vaults/Content-Published/Home/"`. Remote can just be `DIR_SNIPPETS="curriculum/"`. `npm run deploy` from the Obsidian folder opens `curriculum/server-update.php`, which rebuilds the cache with `npm run build-<brain>`. That rebuild runs `node cache_data.js`, which reads `DIR_SNIPPETS` from `.env`. With the Mac path still in the server `.env`, the rebuild scans that local path on the server.
 
 The curriculum/ should contain server-update.php:
 ```
