@@ -429,6 +429,7 @@ Example: creating `homebrain` (Home Economics & Prepping), published at `homenot
    cd app
    cp -R devbrain homebrain        # cp -R devbrain <newbrain>
    ```
+   The copy's `curriculum/` is still the viewer stub (`.gitignore` only). Notes live in a separate repo. Fill `curriculum/` using **Link the Obsidian vault notes and set up npm run deploy** below: init and push the Obsidian folder, then clone that repo into the brain's `curriculum/`.
 2. Upload `homebrain` (`<newbrain>`) online to `app/` on the server.
 3. Ask Grok Bot, locally, at a codebase containing all the brains (like at `app/`):
    ```
@@ -464,23 +465,42 @@ Now you're blocking direct access to the `app/` URL, getting bot protection, and
 
 ### Link the Obsidian vault notes and set up npm run deploy
 
-The notes are not stored in the brain's `curriculum/` locally. On the Mac, each brain's `curriculum/` is only the viewer repo's stub (its `.gitignore`), and there is no symlink. Instead, the link is a path:
+Copying `devbrain` leaves `curriculum/` empty of notes. The brain repo only keeps a stub there (`.gitignore`). Notes are a separate git repo.
 
 - **Localhost:** `env/dir-snippets.php` (copied from `env/templates-<newbrain>/dir-snippets.php` by `npm run build-<newbrain>`) points `$DIR_SNIPPETS` at the Obsidian vault folder when the host is `localhost`. The vault is `.../_Obsidian MD/Document Vaults/Content-Published/<Name>/`, for example `Content-Published/Home/` for `homebrain`, `Dev/` for `devbrain`, `3d/`, `Biz/`, and `Health/`. The brain's git-ignored `.env` also has a `DIR_SNIPPETS` entry; never commit `.env`.
-- **Online:** the server's `app/<newbrain>/curriculum/` is a clone of the notes repo (GitHub for `devbrain`, GitLab `Siphon880gl` for the others), refreshed by `server-update.php` and by `npm run pull`.
+- **Brain `curriculum/`:** after the notes repo is pushed, clone it into the new brain folder, both locally and on the server. Online, that clone is refreshed by `server-update.php` and by `npm run pull`. Coding notes clone from GitHub; the other subjects clone from GitLab `Siphon880gl`.
 
-Each vault notes folder is its own git repo (`git init -b main` inside the folder itself, because `Document Vaults/` has a parent git repo). To link a new brain:
+Each vault notes folder is its own git repo (`git init -b main` inside the folder itself, because `Document Vaults/` has a parent git repo). Coding notes go on GitHub (`Siphon880gh/<newbrain>`). Other subjects go on GitLab (`Siphon880gl/<newbrain>`).
 
-1. Create the notes folder in the vault, e.g. `Content-Published/Home/`, and make it a git repo with a remote to its notes repo.
-2. In `env/templates-<newbrain>/dir-snippets.php`, set the `localhost` branch's `$DIR_SNIPPETS` to that folder's absolute path with a trailing slash, then run `npm run build-<newbrain>`.
+**Create the notes repo from the Obsidian folder.**
 
-**Set up `npm run deploy` in the Obsidian folder.** The existing vault folders `Content-Published/Dev/`, `3d/`, `Biz/`, and `Health/` each have a `package.json` and a `server-update.php`. For a new brain:
+1. Create the notes folder in the vault, e.g. `Content-Published/Home/`.
+2. Create a new empty repo on GitHub or GitLab for those notes (GitHub for coding notes, GitLab for the other subjects). Copy the repo's SSH clone URL, e.g. `git@gitlab.com:Siphon880gl/<newbrain>.git` or `git@github.com:Siphon880gh/<newbrain>.git`.
+3. Copy `package.json`, `server-update.php`, and `.gitignore` from a sibling notes folder (e.g. `Content-Published/Health/`) into the new notes folder. Keep `.gitignore` as `**/.DS_Store` and `upload-obs-img.log`, and keep `(SUPERPRIVATE)` notes out of git.
+4. In `package.json`, change the `browserMac`, `browserPC`, and `browserLinux` URLs to the new subdomain, e.g. `https://homenotes.wengindustries.com/curriculum/server-update.php?secret=<passcode>`. Keep the same passcode the server script expects, and don't commit or share it anywhere public.
+5. In `server-update.php`, set `$npmBuildScript = "build-<newbrain>";` (e.g. `build-homebrain`).
+6. Open a terminal in that Obsidian folder (right click the folder → Reveal in Finder → New Terminal at Folder). Init the repo, add the SSH URL as `origin`, then make the first commit and push:
+   ```
+   git init -b main
+   git remote add origin git@gitlab.com:Siphon880gl/<newbrain>.git
+   git add -A
+   git commit -m "Initial notes"
+   git push -u origin main
+   ```
+   Paste the SSH URL you copied in step 2 after `git remote add origin`. Use the GitHub SSH URL when the notes repo is on GitHub.
 
-1. Copy `package.json` and `server-update.php` from a sibling notes folder (e.g. `Content-Published/Health/`) into the new notes folder.
-2. In `package.json`, change the `browserMac`, `browserPC`, and `browserLinux` URLs to the new subdomain, e.g. `https://homenotes.wengindustries.com/curriculum/server-update.php?secret=<passcode>`. Keep the same passcode the server script expects, and don't commit or share it anywhere public.
-3. In `server-update.php`, set `$npmBuildScript = "build-<newbrain>";` (e.g. `build-homebrain`).
-4. Commit and push both files to the notes repo, and make sure the server's `curriculum/` clone has them (it gets them on the next pull/reset).
-5. Keep `.gitignore` in the notes folder (`**/.DS_Store` and `upload-obs-img.log`), and keep `(SUPERPRIVATE)` notes out of git.
+**Point localhost at the vault, then clone the notes into the brain codebase.**
+
+7. In `env/templates-<newbrain>/dir-snippets.php`, set the `localhost` branch's `$DIR_SNIPPETS` to that vault folder's absolute path with a trailing slash, then run `npm run build-<newbrain>`.
+8. Clone the notes repo into the new brain's `curriculum/`. The copied brain already has a stub `curriculum/` folder, so remove that stub first; `git clone` will not write into an existing folder. From `app/` locally:
+   ```
+   rm -rf homebrain/curriculum
+   cd homebrain && git clone git@gitlab.com:Siphon880gl/homebrain.git curriculum
+   ```
+   Use the GitHub SSH URL when the notes repo is on GitHub. Do the same clone in `app/<newbrain>/` on the server. Make sure the clone user can SSH to GitHub or GitLab. After cloning as root on the server, `chown -R wengindustries:wengindustries curriculum`.
+9. In `app/<newbrain>/` on the server, run `npm run build-<newbrain>` so the site reads the cloned notes.
+
+After that first clone, publish later note changes with `npm run deploy` in the Obsidian folder.
 
 The scripts in the vault `package.json`:
 - `commit`: stages everything and commits with a message listing the changed file names
