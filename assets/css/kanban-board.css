@@ -1,0 +1,293 @@
+/* Trello-like board for kanban.md notes */
+
+.kanban-folder-jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--theme-accent, #b8892e);
+  font-size: 0.82rem;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.kanban-folder-jump:hover,
+.kanban-folder-jump:focus-visible {
+  color: var(--theme-title, #0f2744);
+  outline: none;
+}
+
+html[data-mode="night"] .kanban-folder-jump {
+  color: #f0d48a;
+}
+
+html[data-mode="night"] .kanban-folder-jump:hover,
+html[data-mode="night"] .kanban-folder-jump:focus-visible {
+  color: #fff6d8;
+}
+
+.kanban-folder-tooltip {
+  position: fixed;
+  z-index: 10050;
+  padding: 0.28rem 0.5rem;
+  background: #0f2744;
+  color: #f7f4ec;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgba(15, 39, 68, 0.22);
+}
+
+html[data-mode="night"] .kanban-folder-tooltip {
+  background: #f0d48a;
+  color: #1a1408;
+}
+
+#summary-inner.kanban-note-open {
+  overflow-x: auto;
+}
+
+.kanban-note {
+  --kanban-board: color-mix(in srgb, var(--theme-banner-bg, #0f2744) 88%, #1c3d63);
+  --kanban-column: color-mix(in srgb, var(--theme-surface-2, #eef1f5) 82%, var(--theme-bg, #f3f5f8));
+  --kanban-card: var(--theme-surface, #fffdf8);
+  --kanban-ink: var(--theme-fg, #1b2430);
+  --kanban-muted: var(--theme-muted, #5c6775);
+  --kanban-line: var(--theme-border, #d5dbe3);
+  --kanban-accent: var(--theme-accent, #b8892e);
+  color: var(--kanban-ink);
+  padding: 0.2rem 0 1.4rem;
+}
+
+.kanban-storage-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin: 0 0 0.35rem;
+  padding: 0.7rem 0.85rem;
+  background: color-mix(in srgb, var(--kanban-accent) 14%, var(--theme-surface, #fffdf8));
+  border: 1px solid color-mix(in srgb, var(--kanban-accent) 42%, var(--kanban-line));
+  color: var(--theme-title, #0f2744);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.kanban-storage-note p {
+  margin: 0;
+}
+
+.kanban-storage-dismiss {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--kanban-accent) 55%, var(--kanban-line));
+  background: var(--theme-surface, #fffdf8);
+  color: var(--theme-title, #0f2744);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.kanban-storage-dismiss:hover,
+.kanban-storage-dismiss:focus-visible {
+  background: color-mix(in srgb, var(--kanban-accent) 18%, var(--theme-surface, #fffdf8));
+  outline: none;
+}
+
+.kanban-save-status {
+  min-height: 1.2em;
+  margin: 0 0 0.85rem;
+  color: var(--kanban-muted);
+  font-size: 0.8rem;
+}
+
+.kanban-board-title {
+  margin: 0 0 0.7rem;
+  font-family: var(--theme-heading-font, Georgia, serif);
+  font-size: 1.45rem;
+  color: var(--theme-title, #0f2744);
+}
+
+.kanban-intro {
+  margin: 0 0 1rem;
+  max-width: 72ch;
+}
+
+.kanban-intro :where(p, ul, ol) {
+  margin-top: 0.35rem;
+}
+
+.kanban-board {
+  display: flex;
+  align-items: stretch;
+  gap: 0.85rem;
+  overflow-x: auto;
+  padding: 0.85rem;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--kanban-board) 92%, #000) 0%, var(--kanban-board) 100%);
+  min-height: 28rem;
+}
+
+.kanban-column {
+  flex: 0 0 17.4rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 24rem;
+  max-height: min(72vh, 46rem);
+  background: var(--kanban-column);
+  border: 1px solid color-mix(in srgb, var(--kanban-line) 70%, transparent);
+  box-shadow: 0 8px 18px rgba(15, 39, 68, 0.12);
+}
+
+.kanban-column.is-drop-target {
+  outline: 2px solid var(--kanban-accent);
+  outline-offset: 1px;
+}
+
+.kanban-column-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.7rem 0.75rem 0.45rem;
+}
+
+.kanban-column-header h2 {
+  margin: 0;
+  font-family: var(--theme-font, system-ui, sans-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--theme-title, #0f2744);
+}
+
+.kanban-column-count {
+  min-width: 1.4rem;
+  padding: 0.05rem 0.4rem;
+  background: color-mix(in srgb, var(--theme-banner-bg, #0f2744) 10%, transparent);
+  color: var(--kanban-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.kanban-column-note {
+  padding: 0 0.75rem 0.4rem;
+  color: var(--kanban-muted);
+  font-size: 0.82rem;
+}
+
+.kanban-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  padding: 0.2rem 0.55rem 0.7rem;
+  min-height: 3.2rem;
+}
+
+.kanban-card {
+  background: var(--kanban-card);
+  border: 1px solid var(--kanban-line);
+  box-shadow: 0 1px 0 rgba(15, 39, 68, 0.08);
+  padding: 0.65rem 0.7rem 0.55rem;
+  cursor: grab;
+}
+
+.kanban-card:focus-visible {
+  outline: 2px solid var(--kanban-accent);
+  outline-offset: 1px;
+}
+
+.kanban-card.is-dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.kanban-card.is-done .kanban-card-body {
+  color: var(--kanban-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.kanban-card-body {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.kanban-card-body > :first-child {
+  margin-top: 0;
+}
+
+.kanban-card-body > :last-child {
+  margin-bottom: 0;
+}
+
+.kanban-card-body p {
+  margin: 0.25rem 0;
+}
+
+.kanban-card-body ul,
+.kanban-card-body ol {
+  margin: 0.3rem 0 0.15rem;
+  padding-left: 1.1rem;
+}
+
+.kanban-empty {
+  margin: 0 0.7rem 0.75rem;
+  color: var(--kanban-muted);
+  font-size: 0.8rem;
+}
+
+html[data-mode="night"] .kanban-note {
+  --kanban-board: #132033;
+  --kanban-column: #1b2838;
+  --kanban-card: #243244;
+  --kanban-ink: #e8eef5;
+  --kanban-muted: #b7c3d1;
+  --kanban-line: #334155;
+}
+
+html[data-mode="night"] .kanban-storage-note,
+html[data-mode="night"] .kanban-board-title,
+html[data-mode="night"] .kanban-column-header h2 {
+  color: #f4efe4;
+}
+
+html[data-mode="night"] .kanban-storage-note {
+  background: #243244;
+  border-color: #8a7040;
+}
+
+html[data-mode="night"] .kanban-storage-dismiss {
+  background: #1b2838;
+  color: #f4efe4;
+  border-color: #8a7040;
+}
+
+@media (max-width: 720px) {
+  .kanban-storage-note {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .kanban-storage-dismiss {
+    align-self: flex-start;
+  }
+
+  .kanban-column {
+    flex-basis: 15.2rem;
+  }
+
+  .kanban-board {
+    min-height: 22rem;
+    padding: 0.65rem;
+  }
+}

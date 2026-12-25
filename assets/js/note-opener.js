@@ -892,6 +892,7 @@ function openNote(id) {
 
             if (/\.csv$/i.test(rawFilename) && !/\.quiz\.csv$/i.test(rawFilename)) {
                 const summaryInnerEl = parent.document.querySelector("#summary-inner");
+                summaryInnerEl.classList.remove("kanban-note-open");
                 renderCsvAsNote({ csvContent: summary || '', title: rawFilename, summaryInnerEl });
                 return;
             }
@@ -942,6 +943,18 @@ function openNote(id) {
 
             let summaryInnerEl = parent.document.querySelector("#summary-inner");
             summaryInnerEl.classList.remove("hidden");
+            summaryInnerEl.classList.remove("kanban-note-open");
+
+            if (typeof renderKanbanBoard === "function" && renderKanbanBoard({
+                markdown: summary,
+                title: title,
+                filename: rawFilename,
+                noteId: id,
+                summaryInnerEl: summaryInnerEl,
+                frontmatterProps: frontmatterProps
+            })) {
+                return;
+            }
 
             var md = window.markdownit({
                 html: true,

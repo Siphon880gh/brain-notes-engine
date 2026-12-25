@@ -123,6 +123,7 @@
     <link href="assets/css/private-auth.css" rel="stylesheet">
 
     <link href="assets/css/game.css" rel="stylesheet">
+    <link href="<?php echo brainAssetUrl('assets/css/kanban-board.css'); ?>" rel="stylesheet">
     <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" /> -->
 
     <!-- jQuery -->
@@ -725,6 +726,7 @@
     <script src="assets/js/modal.js"></script>
     <script src="assets/js/encryption.js"></script>
     <script src="assets/js/private-auth.js"></script>
+    <script src="<?php echo brainAssetUrl('assets/js/kanban-board.js'); ?>"></script>
     <script src="<?php echo brainAssetUrl('assets/js/note-opener.js'); ?>"></script>
     <script src="assets/js/mindmap.js"></script>
     <script src="assets/js/theme-enhancer.js"></script>
