@@ -500,6 +500,7 @@ Each vault notes folder is its own git repo (`git init -b main` inside the folde
 
 1. Create the notes folder in the vault, e.g. `Content-Published/Home/`.
 2. Create a new empty repo on GitHub or GitLab for those notes (GitHub for coding notes, GitLab for the other subjects). Copy the repo's SSH clone URL, e.g. `git@gitlab.com:Siphon880gl/<newbrain>.git` or `git@github.com:Siphon880gh/<newbrain>.git`.
+   **Tip:** allow force push on `main`. `npm run deploy` force-pushes, and the Obsidian vault is the authoritative source. GitLab usually protects `main` after the first push, so this setting may only appear then. On GitLab's newer interface: Settings → Repositories → Branch rules → View details on the target branch (e.g. `main`) → Allowed to force push. On older GitLab: Settings → Repository → Protected Branches → Allow force push. On GitHub, `main` can receive force pushes by default.
 3. Copy `package.json`, `server-update.php`, and `.gitignore` from a sibling notes folder (e.g. `Content-Published/Health/`) into the new notes folder. Keep `.gitignore` as `**/.DS_Store` and `upload-obs-img.log`, and keep `(SUPERPRIVATE)` notes out of git.
 4. In `package.json`, change the `browserMac`, `browserPC`, and `browserLinux` URLs to the new subdomain, e.g. `https://homenotes.wengindustries.com/curriculum/server-update.php?secret=<passcode>`. Keep the same passcode the server script expects, and don't commit or share it anywhere public.
 5. In `server-update.php`, set `$npmBuildScript = "build-<newbrain>";` (e.g. `build-homebrain`).
