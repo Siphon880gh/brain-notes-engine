@@ -417,15 +417,150 @@
         setSaveStatus(boardRoot, ok);
     }
 
+    function isMobileKanbanLayout() {
+        return window.matchMedia("(max-width: 768px)").matches;
+    }
+
+    function isTouchKanban() {
+        return window.matchMedia("(pointer: coarse)").matches;
+    }
+
     function updateColumnCounts(boardEl) {
         if (!boardEl) return;
+        const boardRoot = boardEl.closest(".kanban-note") || boardEl.parentElement;
         boardEl.querySelectorAll(".kanban-column").forEach(function (columnEl) {
             const count = columnEl.querySelectorAll(".kanban-card").length;
             const badge = columnEl.querySelector(".kanban-column-count");
             if (badge) badge.textContent = String(count);
             const empty = columnEl.querySelector(".kanban-empty");
-            if (empty) empty.hidden = count > 0;
+            if (empty) {
+                empty.hidden = count > 0;
+                empty.textContent = (isMobileKanbanLayout() || isTouchKanban()) ? "No cards in this list" : "Drop cards here";
+            }
+            const columnName = columnEl.getAttribute("data-column") || "";
+            if (boardRoot) {
+                const tabCount = boardRoot.querySelector('.kanban-list-tab[data-column="' + attrSelectorValue(columnName) + '"] .kanban-list-tab-count');
+                if (tabCount) tabCount.textContent = String(count);
+            }
+            columnEl.querySelectorAll(".kanban-card-move").forEach(function (selectEl) {
+                if (selectEl.value !== columnName) selectEl.value = columnName;
+            });
+            syncCardReorderButtons(columnEl);
         });
+    }
+
+    function syncCardReorderButtons(columnEl) {
+        if (!columnEl) return;
+        const cards = Array.from(columnEl.querySelectorAll(".kanban-card"));
+        cards.forEach(function (cardEl, index) {
+            const atTop = index === 0;
+            const atBottom = index === cards.length - 1;
+            cardEl.querySelectorAll("[data-reorder]").forEach(function (button) {
+                const action = button.getAttribute("data-reorder");
+                button.disabled = (action === "top" || action === "up") ? atTop : atBottom;
+            });
+        });
+    }
+
+    function reorderCard(boardRoot, pathTp, cardEl, action) {
+        const boardEl = boardRoot.querySelector(".kanban-board");
+        const list = cardEl && cardEl.parentElement;
+        if (!boardEl || !cardEl || !list || !list.classList.contains("kanban-card-list")) return;
+
+        if (action === "top") {
+            list.insertBefore(cardEl, list.firstElementChild);
+        } else if (action === "up") {
+            if (cardEl.previousElementSibling) list.insertBefore(cardEl, cardEl.previousElementSibling);
+        } else if (action === "down") {
+            if (cardEl.nextElementSibling) list.insertBefore(cardEl.nextElementSibling, cardEl);
+        } else if (action === "bottom") {
+            list.appendChild(cardEl);
+        } else {
+            return;
+        }
+
+        updateColumnCounts(boardEl);
+        persistBoard(boardRoot, pathTp);
+        cardEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
+    function attrSelectorValue(value) {
+        return String(value || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    }
+
+    function syncCardDraggable(boardEl) {
+        if (!boardEl) return;
+        const allowDrag = !isMobileKanbanLayout() && !isTouchKanban();
+        boardEl.querySelectorAll(".kanban-card").forEach(function (cardEl) {
+            cardEl.setAttribute("draggable", allowDrag ? "true" : "false");
+        });
+    }
+
+    function setActiveListTab(boardRoot, columnName) {
+        if (!boardRoot) return;
+        boardRoot.querySelectorAll(".kanban-list-tab").forEach(function (tab) {
+            const selected = tab.getAttribute("data-column") === columnName;
+            tab.setAttribute("aria-selected", selected ? "true" : "false");
+            tab.tabIndex = selected ? 0 : -1;
+        });
+    }
+
+    function columnClosestToBoardStart(boardEl) {
+        const columns = Array.from(boardEl.querySelectorAll(".kanban-column"));
+        if (!columns.length) return null;
+        const boardLeft = boardEl.getBoundingClientRect().left;
+        let closest = columns[0];
+        let closestDistance = Infinity;
+        columns.forEach(function (columnEl) {
+            const distance = Math.abs(columnEl.getBoundingClientRect().left - boardLeft);
+            if (distance < closestDistance) {
+                closest = columnEl;
+                closestDistance = distance;
+            }
+        });
+        return closest;
+    }
+
+    function scrollBoardToColumn(boardEl, columnEl) {
+        if (!boardEl || !columnEl) return;
+        columnEl.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    }
+
+    function bindMobileListNav(boardRoot) {
+        const boardEl = boardRoot.querySelector(".kanban-board");
+        const tabs = boardRoot.querySelector(".kanban-list-tabs");
+        if (!boardEl || !tabs) return;
+
+        tabs.addEventListener("click", function (event) {
+            const tab = event.target.closest(".kanban-list-tab");
+            if (!tab) return;
+            const columnName = tab.getAttribute("data-column") || "";
+            const columnEl = boardEl.querySelector('.kanban-column[data-column="' + attrSelectorValue(columnName) + '"]');
+            setActiveListTab(boardRoot, columnName);
+            scrollBoardToColumn(boardEl, columnEl);
+        });
+
+        let scrollTick = 0;
+        boardEl.addEventListener("scroll", function () {
+            if (!isMobileKanbanLayout()) return;
+            if (scrollTick) return;
+            scrollTick = window.requestAnimationFrame(function () {
+                scrollTick = 0;
+                const columnEl = columnClosestToBoardStart(boardEl);
+                if (columnEl) setActiveListTab(boardRoot, columnEl.getAttribute("data-column") || "");
+            });
+        }, { passive: true });
+    }
+
+    function moveCardToColumn(boardRoot, pathTp, cardEl, columnName) {
+        const boardEl = boardRoot.querySelector(".kanban-board");
+        if (!boardEl || !cardEl) return;
+        const columnEl = boardEl.querySelector('.kanban-column[data-column="' + attrSelectorValue(columnName) + '"]');
+        const list = columnEl && columnEl.querySelector(".kanban-card-list");
+        if (!list) return;
+        list.appendChild(cardEl);
+        updateColumnCounts(boardEl);
+        persistBoard(boardRoot, pathTp);
     }
 
     function bindBoardInteractions(boardRoot, pathTp) {
@@ -434,11 +569,11 @@
 
         let dragCard = null;
 
-        boardEl.querySelectorAll(".kanban-card").forEach(function (cardEl) {
-            cardEl.setAttribute("draggable", "true");
+        syncCardDraggable(boardEl);
 
+        boardEl.querySelectorAll(".kanban-card").forEach(function (cardEl) {
             cardEl.addEventListener("dragstart", function (event) {
-                if (event.target.closest("a, button")) {
+                if (event.target.closest("a, button, select, summary, details")) {
                     event.preventDefault();
                     return;
                 }
@@ -483,6 +618,44 @@
                 persistBoard(boardRoot, pathTp);
             });
         });
+
+        boardEl.querySelectorAll(".kanban-card-move").forEach(function (selectEl) {
+            selectEl.addEventListener("pointerdown", function (event) {
+                event.stopPropagation();
+            });
+            selectEl.addEventListener("mousedown", function (event) {
+                event.stopPropagation();
+            });
+            selectEl.addEventListener("click", function (event) {
+                event.stopPropagation();
+            });
+            selectEl.addEventListener("change", function () {
+                const cardEl = selectEl.closest(".kanban-card");
+                const actions = selectEl.closest(".kanban-card-actions");
+                moveCardToColumn(boardRoot, pathTp, cardEl, selectEl.value);
+                if (actions) actions.open = false;
+            });
+        });
+
+        boardEl.addEventListener("click", function (event) {
+            const button = event.target.closest("[data-reorder]");
+            if (!button || !boardEl.contains(button) || button.disabled) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const cardEl = button.closest(".kanban-card");
+            reorderCard(boardRoot, pathTp, cardEl, button.getAttribute("data-reorder"));
+        });
+
+        const layoutQuery = window.matchMedia("(max-width: 768px), (pointer: coarse)");
+        const onLayoutChange = function () {
+            syncCardDraggable(boardEl);
+            updateColumnCounts(boardEl);
+        };
+        if (typeof layoutQuery.addEventListener === "function") {
+            layoutQuery.addEventListener("change", onLayoutChange);
+        } else if (typeof layoutQuery.addListener === "function") {
+            layoutQuery.addListener(onLayoutChange);
+        }
     }
 
     function cardAfterPointer(list, y) {
@@ -572,6 +745,17 @@
             html += '<div class="kanban-intro">' + renderMarkdownFragment(parsed.intro, title) + "</div>";
         }
 
+        html += '<div class="kanban-list-tabs" role="tablist" aria-label="Kanban lists">';
+        columns.forEach(function (column, index) {
+            html += '<button type="button" class="kanban-list-tab" role="tab" data-column="' +
+                escapeHtml(column.name) + '" aria-selected="' + (index === 0 ? "true" : "false") +
+                '" tabindex="' + (index === 0 ? "0" : "-1") + '">';
+            html += "<span>" + escapeHtml(column.name) + "</span>";
+            html += '<span class="kanban-list-tab-count">' + column.cards.length + "</span>";
+            html += "</button>";
+        });
+        html += "</div>";
+
         html += '<div class="kanban-board" role="list">';
         columns.forEach(function (column) {
             html += '<section class="kanban-column" data-column="' + escapeHtml(column.name) + '" role="listitem">';
@@ -585,6 +769,21 @@
                 html += '<article class="kanban-card' + (card.checked ? " is-done" : "") + '" data-card-id="' +
                     escapeHtml(card.id) + '" tabindex="0">';
                 html += '<div class="kanban-card-body">' + renderMarkdownFragment(card.markdown, title) + "</div>";
+                html += '<details class="kanban-card-actions">';
+                html += "<summary>Move</summary>";
+                html += '<div class="kanban-card-reorder">';
+                html += '<button type="button" class="kanban-card-reorder-btn" data-reorder="top">To top</button>';
+                html += '<button type="button" class="kanban-card-reorder-btn" data-reorder="up">Move up</button>';
+                html += '<button type="button" class="kanban-card-reorder-btn" data-reorder="down">Move down</button>';
+                html += '<button type="button" class="kanban-card-reorder-btn" data-reorder="bottom">To bottom</button>';
+                html += "</div>";
+                html += '<select class="kanban-card-move" aria-label="Move card to list">';
+                columns.forEach(function (target) {
+                    html += '<option value="' + escapeHtml(target.name) + '"' +
+                        (target.name === column.name ? " selected" : "") + ">" +
+                        escapeHtml(target.name) + "</option>";
+                });
+                html += "</select></details>";
                 html += "</article>";
             });
             html += "</div>";
@@ -599,6 +798,7 @@
         const boardRoot = summaryInnerEl.querySelector(".kanban-note");
         bindStorageNoticeDismiss(boardRoot);
         bindBoardInteractions(boardRoot, pathTp);
+        bindMobileListNav(boardRoot);
         updateColumnCounts(boardRoot.querySelector(".kanban-board"));
         finishNoteChrome(title, summaryInnerEl);
         return true;
