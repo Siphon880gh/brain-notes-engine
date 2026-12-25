@@ -270,15 +270,29 @@ var addonSearch = {
                             if (explorerFileLis) {
                                 const title = topic.replaceAll("%20", " ").replace(/\.md$/, "").replace(/^\?open=/, "");
                                 const folderMeta = (function titleLookupsFolderMeta(data, searchPhrase) {
-                                    for (const item of data) {
-                                        if (item.current && item.current.toLowerCase().includes(searchPhrase.toLowerCase())) {
-                                            return item;
-                                        } else if (item.next && item.next.length) {
-                                            const result = titleLookupsFolderMeta(item.next, searchPhrase);
-                                            if (result) return result;
-                                        }
+                                    const want = String(searchPhrase || "").toLowerCase().replace(/\.md$/i, "");
+                                    let fallback = null;
+                                    function isNoteFile(item) {
+                                        const name = String(item && item.current || "");
+                                        return /\.(md|json|csv)$/i.test(name);
                                     }
-                                    return null; // if not found
+                                    function walk(items) {
+                                        for (const item of items) {
+                                            const cur = String(item.current || "").toLowerCase();
+                                            if (isNoteFile(item) && (cur === want || cur === want + ".md")) {
+                                                return item;
+                                            }
+                                            if (item.next && item.next.length) {
+                                                const result = walk(item.next);
+                                                if (result) return result;
+                                            }
+                                            if (!fallback && isNoteFile(item) && cur.includes(want)) {
+                                                fallback = item;
+                                            }
+                                        }
+                                        return null;
+                                    }
+                                    return walk(data) || fallback;
                                 })(folders, title);
 
                                 if(folderMeta === null) return false;

@@ -1120,12 +1120,12 @@ function openNote(id) {
             var summaryHTML = md.render(summary);
 
             // Img src domain with base url (only for images without a domain):
-            summaryHTML = summaryHTML.replace(/\<img src="(.+)"/g, function(match, p1) {
+            summaryHTML = summaryHTML.replace(/\<img src="([^"]+)"/g, function(match, p1) {
                 // Skip images that already have a protocol (full URLs)
                 if (p1.startsWith('http://') || p1.startsWith('https://')) {
                     return match;
                 }
-                return '<img src="' + config.imgHostedUrl + p1 + '"';
+                return rewriteLocalNoteImageTag(p1);
             });
 
             document.getElementById("summary-title").textContent = title;
@@ -1145,6 +1145,7 @@ function openNote(id) {
 
 
             summaryInnerEl.innerHTML = summaryHTML;
+            bindNoteImageFallbacks(summaryInnerEl);
 
             // Apply hierarchical indentation based on heading levels
             applyHierarchicalIndentationWithResets(summaryInnerEl);
@@ -1202,7 +1203,7 @@ function openNote(id) {
                         // Use youtube-nocookie.com for privacy-enhanced mode and add referrerpolicy to fix Error 153.
                         // Share links use t=60s; the embed player only seeks when given start in whole seconds.
                         if (validatedID) {
-                            $(a).before('<div class="responsive-iframe-container"><iframe src="' + youtubeEmbedSrc(validatedID, a) + '" frameborder="0" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>');
+                            $(a).before(youtubeEmbedHtml(validatedID, a));
                             const $ytWrapper = $(a).prev('.responsive-iframe-container');
                             enhanceWithImageButtons($ytWrapper[0], "yt");
                             $(a).remove();
@@ -1225,8 +1226,10 @@ function openNote(id) {
             window.document
                 .querySelector("#summary-inner")
                 .querySelectorAll('img').forEach(img => {
+                    if (img.classList.contains("youtube-facade-poster")) return;
                     enhanceWithImageButtons(img, "img");
                 });
+            bindYoutubeFacades(summaryInnerEl);
 
             // Render table of contents at top right
             let tocEl = window.document.querySelector("#toc")
@@ -1842,12 +1845,12 @@ async function renderDecryptedContent(decryptedContent, title, summaryInnerEl, f
     var summaryHTML = md.render(processedContent);
 
     // Fix image URLs (only for images without a domain)
-    summaryHTML = summaryHTML.replace(/\<img src="(.+)"/g, function(match, p1) {
+    summaryHTML = summaryHTML.replace(/\<img src="([^"]+)"/g, function(match, p1) {
         // Skip images that already have a protocol (full URLs)
         if (p1.startsWith('http://') || p1.startsWith('https://')) {
             return match;
         }
-        return '<img src="' + (window.config?.imgHostedUrl || '') + p1 + '"';
+        return rewriteLocalNoteImageTag(p1);
     });
 
     // Fix special characters
@@ -1861,6 +1864,7 @@ async function renderDecryptedContent(decryptedContent, title, summaryInnerEl, f
 
     // Set content
     summaryInnerEl.innerHTML = summaryHTML;
+    bindNoteImageFallbacks(summaryInnerEl);
 
     // Apply hierarchical indentation
     applyHierarchicalIndentationWithResets(summaryInnerEl);
@@ -1933,7 +1937,7 @@ async function renderDecryptedContent(decryptedContent, title, summaryInnerEl, f
                 // Use youtube-nocookie.com for privacy-enhanced mode and add referrerpolicy to fix Error 153.
                 // Share links use t=60s; the embed player only seeks when given start in whole seconds.
                 if (validatedID) {
-                    $(a).before('<div class="responsive-iframe-container"><iframe src="' + youtubeEmbedSrc(validatedID, a) + '" frameborder="0" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>');
+                    $(a).before(youtubeEmbedHtml(validatedID, a));
                     const $ytWrapper = $(a).prev('.responsive-iframe-container');
                     if (typeof enhanceWithImageButtons === 'function') {
                         enhanceWithImageButtons($ytWrapper[0], "yt");
@@ -1946,10 +1950,12 @@ async function renderDecryptedContent(decryptedContent, title, summaryInnerEl, f
 
     // Add image buttons
     summaryInnerEl.querySelectorAll('img').forEach(img => {
+        if (img.classList.contains("youtube-facade-poster")) return;
         if (typeof enhanceWithImageButtons === 'function') {
             enhanceWithImageButtons(img, "img");
         }
     });
+    bindYoutubeFacades(summaryInnerEl);
 
     // Generate table of contents
     let tocEl = window.document.querySelector("#toc");
@@ -1997,6 +2003,161 @@ function youtubeEmbedSrc(validatedID, anchor) {
     const start = youtubeEmbedStartSeconds(anchor);
     if (start > 0) src += "?start=" + start;
     return src;
+}
+
+function hostedImageBase() {
+    if (window.config && window.config.imgHostedUrl) return window.config.imgHostedUrl;
+    if (typeof config !== "undefined" && config && config.imgHostedUrl) return config.imgHostedUrl;
+    return "";
+}
+
+function encodeUriPath(relPath) {
+    return String(relPath).split("/").map(function(part) {
+        return encodeURIComponent(part);
+    }).join("/");
+}
+
+function currentNoteFolderRelPath() {
+    const row = typeof findCurrentNoteRow === "function" ? findCurrentNoteRow() : null;
+    if (!row) return "";
+    const folderLi = row.parentElement && row.parentElement.closest("li[data-path]");
+    return folderLi ? (folderLi.getAttribute("data-path") || "") : "";
+}
+
+function noteImageFallbackUrls(filename) {
+    const decoded = decodeURIComponent(String(filename || "").replace(/\+/g, "%20"));
+    const folder = currentNoteFolderRelPath();
+    const rels = [];
+    if (folder) {
+        rels.push(folder + "/images/" + decoded);
+        rels.push(folder + "/" + decoded);
+    }
+    rels.push("images/" + decoded);
+    rels.push(decoded);
+
+    const host = window.location.hostname || "";
+    const local = host.indexOf("localhost") !== -1 || host === "127.0.0.1";
+    return rels.map(function(rel) {
+        if (local) return "img-pathing.php?image=" + encodeURIComponent(rel);
+        return "curriculum/" + encodeUriPath(rel);
+    });
+}
+
+function rewriteLocalNoteImageTag(filename) {
+    const hosted = hostedImageBase();
+    const fallbacks = noteImageFallbackUrls(filename);
+    const primary = hosted ? (hosted + filename) : (fallbacks[0] || filename);
+    const rest = fallbacks.filter(function(url) { return url !== primary; });
+    return '<img src="' + primary + '" data-img-fallbacks="' + rest.join("|") + '" onerror="advanceNoteImageFallback(this)"';
+}
+
+function advanceNoteImageFallback(img) {
+    if (!img) return;
+    const list = (img.getAttribute("data-img-fallbacks") || "").split("|").filter(Boolean);
+    const next = list.shift();
+    img.setAttribute("data-img-fallbacks", list.join("|"));
+    if (next) img.src = next;
+}
+
+function bindNoteImageFallbacks(root) {
+    const scope = root || document;
+    scope.querySelectorAll("img[data-img-fallbacks]").forEach(function(img) {
+        if (!img.getAttribute("onerror")) {
+            img.setAttribute("onerror", "advanceNoteImageFallback(this)");
+        }
+        const currentSrc = img.getAttribute("src") || "";
+        if (img.complete && img.naturalWidth === 0 && currentSrc.indexOf("curriculum/") !== 0 && currentSrc.indexOf("img-pathing.php") !== 0) {
+            advanceNoteImageFallback(img);
+        }
+    });
+}
+
+function nearestPrecedingNoteImage(anchor) {
+    const root = (anchor && anchor.closest && anchor.closest("#summary-inner")) || document.getElementById("summary-inner");
+    if (!root) return null;
+    const imgs = Array.from(root.querySelectorAll("img")).filter(function(img) {
+        return !img.classList.contains("youtube-facade-poster");
+    });
+    let prev = null;
+    for (let i = 0; i < imgs.length; i++) {
+        if (imgs[i].compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING) prev = imgs[i];
+        else break;
+    }
+    return prev;
+}
+
+function noteImageTimestampSeconds(img) {
+    const src = decodeURIComponent(String((img && (img.getAttribute("src") || img.src)) || ""));
+    const match = src.match(/(\d+)m(\d+)s/i);
+    if (!match) return null;
+    return parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+}
+
+function matchingTimestampNoteImage(anchor, start) {
+    const root = (anchor && anchor.closest && anchor.closest("#summary-inner")) || document.getElementById("summary-inner");
+    if (!root) return null;
+    const imgs = Array.from(root.querySelectorAll("img")).filter(function(img) {
+        return !img.classList.contains("youtube-facade-poster");
+    });
+    let preceding = null;
+    let following = null;
+    for (let i = 0; i < imgs.length; i++) {
+        if (noteImageTimestampSeconds(imgs[i]) !== start) continue;
+        if (imgs[i].compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING) preceding = imgs[i];
+        else if (!following) following = imgs[i];
+    }
+    return preceding || following;
+}
+
+function noteImagePosterUrl(img) {
+    if (!img) return "";
+    const fallbacks = (img.getAttribute("data-img-fallbacks") || "").split("|").filter(Boolean);
+    const local = fallbacks.find(function(url) {
+        return url.indexOf("curriculum/") === 0 || url.indexOf("img-pathing.php") === 0;
+    });
+    if (local) return local;
+    if (img.naturalWidth > 0) return img.currentSrc || img.src;
+    return img.getAttribute("src") || "";
+}
+
+function youtubePosterUrl(validatedID, anchor) {
+    const start = youtubeEmbedStartSeconds(anchor);
+    if (start > 0) {
+        const matched = matchingTimestampNoteImage(anchor, start);
+        const prev = nearestPrecedingNoteImage(anchor);
+        const chosen = matched || prev;
+        const poster = noteImagePosterUrl(chosen);
+        if (poster) return poster;
+    }
+    return "https://i.ytimg.com/vi/" + validatedID + "/hqdefault.jpg";
+}
+
+function youtubeEmbedHtml(validatedID, anchor) {
+    const poster = youtubePosterUrl(validatedID, anchor);
+    const embed = youtubeEmbedSrc(validatedID, anchor);
+    const start = youtubeEmbedStartSeconds(anchor);
+    const autoplay = embed + (embed.indexOf("?") === -1 ? "?" : "&") + "autoplay=1";
+    const label = start > 0 ? ("Play video from " + start + " seconds") : "Play video";
+    return '<div class="responsive-iframe-container" data-youtube-embed="' + autoplay + '">' +
+        '<button type="button" class="youtube-facade" aria-label="' + label + '">' +
+        '<img class="youtube-facade-poster" src="' + poster + '" alt="">' +
+        '<span class="youtube-facade-play" aria-hidden="true"></span>' +
+        "</button></div>";
+}
+
+function bindYoutubeFacades(root) {
+    const scope = root || document;
+    scope.querySelectorAll(".youtube-facade").forEach(function(btn) {
+        if (btn.dataset.bound === "1") return;
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", function() {
+            const wrap = btn.closest(".responsive-iframe-container");
+            if (!wrap) return;
+            const src = wrap.getAttribute("data-youtube-embed");
+            if (!src) return;
+            wrap.innerHTML = '<iframe src="' + src + '" frameborder="0" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+        });
+    });
 }
 
 // Helper function - extract from existing code if needed

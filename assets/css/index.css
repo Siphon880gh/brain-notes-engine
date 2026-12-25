@@ -1432,11 +1432,14 @@ li:not(:first-child) {
 }
 
 .img-wrapper > .responsive-iframe-container {
-  padding-top: initial;
-  height: 100%;
+  padding-top: 56.25%;
+  height: 0;
+  width: min(100%, 720px);
+  flex: 1 1 auto;
 }
 
-.responsive-iframe-container iframe {
+.responsive-iframe-container iframe,
+.responsive-iframe-container .youtube-facade {
   position: absolute;
   top: 0;
   left: 0;
@@ -1444,10 +1447,40 @@ li:not(:first-child) {
   height: 100%;
 }
 
-.img-wrapper > .responsive-iframe-container iframe {
-  position: initial;
-  top: unset;
-  left: unset;
+.youtube-facade {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: #000;
+  cursor: pointer;
+}
+
+.youtube-facade-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.youtube-facade-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 68px;
+  height: 48px;
+  margin: -24px 0 0 -34px;
+  background: #f00;
+  border-radius: 12px;
+}
+
+.youtube-facade-play::before {
+  content: "";
+  position: absolute;
+  left: 26px;
+  top: 14px;
+  border-style: solid;
+  border-width: 10px 0 10px 18px;
+  border-color: transparent transparent transparent #fff;
 }
 
 /* Tooltip for .json file's description property  */

@@ -56,7 +56,7 @@ function initializeImageModal() {
 
         try {
             // Only look for images in our target containers that don't have the modal handler yet
-            const images = document.querySelectorAll('#side-a img:not([data-modal-initialized]), #summary-inner img:not([data-modal-initialized])');
+            const images = document.querySelectorAll('#side-a img:not([data-modal-initialized]), #summary-inner img:not([data-modal-initialized]):not(.youtube-facade-poster)');
             console.log('=== TARGET IMAGES ===');
             console.log('Found', images.length, 'new images to process');
 

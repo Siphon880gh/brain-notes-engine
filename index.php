@@ -67,6 +67,12 @@
       }
   }
   $themeCssPath = 'themes/' . $themeId . '/theme.css';
+  function brainAssetUrl($relativePath) {
+      $clean = ltrim(str_replace('\\', '/', $relativePath), './');
+      $full = __DIR__ . '/' . $clean;
+      $version = is_file($full) ? filemtime($full) : time();
+      return htmlspecialchars($relativePath . '?v=' . $version, ENT_QUOTES, 'UTF-8');
+  }
   $themeConfigJson = json_encode([
       'showSwitcher' => $showThemeSwitcher,
       'showNightDaySwitcher' => $showNightDaySwitcher,
@@ -83,7 +89,7 @@
     <?php include("env/description-meta.php"); ?>
 
     <!-- CSS Assets -->
-    <link href="assets/css/index.css" rel="stylesheet">
+    <link href="<?php echo brainAssetUrl('assets/css/index.css'); ?>" rel="stylesheet">
     <link id="theme-css" href="<?php echo htmlspecialchars($themeCssPath, ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
     <script>
     window.DevBrainThemeConfig = <?php echo $themeConfigJson; ?>;
@@ -719,7 +725,7 @@
     <script src="assets/js/modal.js"></script>
     <script src="assets/js/encryption.js"></script>
     <script src="assets/js/private-auth.js"></script>
-    <script src="assets/js/note-opener.js"></script>
+    <script src="<?php echo brainAssetUrl('assets/js/note-opener.js'); ?>"></script>
     <script src="assets/js/mindmap.js"></script>
     <script src="assets/js/theme-enhancer.js"></script>
     <script src="assets/js/track-learning.js"></script>
@@ -727,7 +733,7 @@
     <script src="env/icon-resolve.js"></script>
     <script src="assets/js/prompt-targets.js" defer></script>
     <script src="assets/js/index.js"></script>
-    <script src="assets/js/searchers.js"></script>
+    <script src="<?php echo brainAssetUrl('assets/js/searchers.js'); ?>"></script>
     <script src="assets/js/link-popover.js"></script>
     <script src="assets/js/vendors/jquery.highlight-5.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jquery-ui-touch-punch@0.2.3/jquery.ui.touch-punch.min.js"></script>
@@ -872,7 +878,7 @@
 
     <script src="assets/js/game.js"></script>
 
-    <script src="./assets/js/image-modal.js"></script>
+    <script src="<?php echo brainAssetUrl('./assets/js/image-modal.js'); ?>"></script>
 </body>
 
 </html>
