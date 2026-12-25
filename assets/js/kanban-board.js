@@ -449,6 +449,17 @@
         });
     }
 
+    function setCardMoveMode(actionsEl, mode) {
+        if (!actionsEl || !mode) return;
+        actionsEl.querySelectorAll("[data-move-mode]").forEach(function (button) {
+            const selected = button.getAttribute("data-move-mode") === mode;
+            button.setAttribute("aria-pressed", selected ? "true" : "false");
+        });
+        actionsEl.querySelectorAll("[data-move-panel]").forEach(function (panel) {
+            panel.hidden = panel.getAttribute("data-move-panel") !== mode;
+        });
+    }
+
     function syncCardReorderButtons(columnEl) {
         if (!columnEl) return;
         const cards = Array.from(columnEl.querySelectorAll(".kanban-card"));
@@ -638,6 +649,13 @@
         });
 
         boardEl.addEventListener("click", function (event) {
+            const modeBtn = event.target.closest("[data-move-mode]");
+            if (modeBtn && boardEl.contains(modeBtn)) {
+                event.preventDefault();
+                event.stopPropagation();
+                setCardMoveMode(modeBtn.closest(".kanban-card-actions"), modeBtn.getAttribute("data-move-mode"));
+                return;
+            }
             const button = event.target.closest("[data-reorder]");
             if (!button || !boardEl.contains(button) || button.disabled) return;
             event.preventDefault();
@@ -771,19 +789,30 @@
                 html += '<div class="kanban-card-body">' + renderMarkdownFragment(card.markdown, title) + "</div>";
                 html += '<details class="kanban-card-actions">';
                 html += "<summary>Move</summary>";
-                html += '<div class="kanban-card-reorder">';
-                html += '<button type="button" class="kanban-card-reorder-btn" data-reorder="top">To top</button>';
-                html += '<button type="button" class="kanban-card-reorder-btn" data-reorder="up">Move up</button>';
-                html += '<button type="button" class="kanban-card-reorder-btn" data-reorder="down">Move down</button>';
-                html += '<button type="button" class="kanban-card-reorder-btn" data-reorder="bottom">To bottom</button>';
+                html += '<div class="kanban-card-move-modes" role="group" aria-label="Move options">';
+                html += '<button type="button" class="kanban-card-move-mode" data-move-mode="list" aria-pressed="true">List</button>';
+                html += '<button type="button" class="kanban-card-move-mode" data-move-mode="adjacent" aria-pressed="false">Adjacent</button>';
+                html += '<button type="button" class="kanban-card-move-mode" data-move-mode="tails" aria-pressed="false">Tails</button>';
                 html += "</div>";
+                html += '<div class="kanban-card-move-panel" data-move-panel="list">';
                 html += '<select class="kanban-card-move" aria-label="Move card to list">';
                 columns.forEach(function (target) {
                     html += '<option value="' + escapeHtml(target.name) + '"' +
                         (target.name === column.name ? " selected" : "") + ">" +
                         escapeHtml(target.name) + "</option>";
                 });
-                html += "</select></details>";
+                html += "</select></div>";
+                html += '<div class="kanban-card-move-panel" data-move-panel="adjacent" hidden>';
+                html += '<div class="kanban-card-reorder">';
+                html += '<button type="button" class="kanban-card-reorder-btn" data-reorder="up"><i class="fas fa-arrow-up" aria-hidden="true"></i> Move up</button>';
+                html += '<button type="button" class="kanban-card-reorder-btn" data-reorder="down"><i class="fas fa-arrow-down" aria-hidden="true"></i> Move down</button>';
+                html += "</div></div>";
+                html += '<div class="kanban-card-move-panel" data-move-panel="tails" hidden>';
+                html += '<div class="kanban-card-reorder">';
+                html += '<button type="button" class="kanban-card-reorder-btn" data-reorder="top"><i class="fas fa-angle-double-up" aria-hidden="true"></i> To top</button>';
+                html += '<button type="button" class="kanban-card-reorder-btn" data-reorder="bottom"><i class="fas fa-angle-double-down" aria-hidden="true"></i> To bottom</button>';
+                html += "</div></div>";
+                html += "</details>";
                 html += "</article>";
             });
             html += "</div>";

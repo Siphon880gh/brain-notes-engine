@@ -423,14 +423,53 @@ html[data-mode="night"] .kanban-storage-dismiss {
     outline-offset: 1px;
   }
 
+  .kanban-card-move-modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.3rem;
+    margin: 0.15rem 0 0.45rem;
+  }
+
+  .kanban-card-move-mode {
+    min-height: 44px;
+    margin: 0;
+    padding: 0.35rem 0.3rem;
+    border: 1px solid var(--kanban-line);
+    background: var(--kanban-card);
+    color: var(--kanban-ink);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .kanban-card-move-mode[aria-pressed="true"] {
+    background: var(--theme-banner-bg, #0f2744);
+    border-color: var(--theme-banner-bg, #0f2744);
+    color: var(--theme-banner-fg, #f7f4ec);
+  }
+
+  .kanban-card-move-mode:focus-visible {
+    outline: 2px solid var(--kanban-accent);
+    outline-offset: 1px;
+  }
+
+  .kanban-card-move-panel[hidden] {
+    display: none;
+  }
+
   .kanban-card-reorder {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.4rem;
-    margin: 0.15rem 0 0.45rem;
+    margin: 0;
   }
 
   .kanban-card-reorder-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
     min-height: 44px;
     margin: 0;
     padding: 0.4rem 0.5rem;
@@ -441,6 +480,10 @@ html[data-mode="night"] .kanban-storage-dismiss {
     font-size: 0.86rem;
     font-weight: 700;
     cursor: pointer;
+  }
+
+  .kanban-card-reorder-btn i {
+    font-size: 0.82rem;
   }
 
   .kanban-card-reorder-btn:disabled {
@@ -457,7 +500,7 @@ html[data-mode="night"] .kanban-storage-dismiss {
     display: block;
     width: 100%;
     min-height: 44px;
-    margin: 0.15rem 0 0.1rem;
+    margin: 0;
     padding: 0.45rem 0.55rem;
     border: 1px solid var(--kanban-line);
     background: color-mix(in srgb, var(--kanban-column) 55%, var(--kanban-card));
@@ -491,10 +534,17 @@ html[data-mode="night"] .kanban-list-tab[aria-selected="true"] {
 }
 
 html[data-mode="night"] .kanban-card-move,
-html[data-mode="night"] .kanban-card-reorder-btn {
+html[data-mode="night"] .kanban-card-reorder-btn,
+html[data-mode="night"] .kanban-card-move-mode {
   background: #1b2838;
   border-color: #334155;
   color: #e8eef5;
+}
+
+html[data-mode="night"] .kanban-card-move-mode[aria-pressed="true"] {
+  background: #f0d48a;
+  border-color: #f0d48a;
+  color: #1a1408;
 }
 
 html[data-mode="night"] .kanban-card-actions summary {
@@ -527,14 +577,48 @@ html[data-mode="night"] .kanban-card-actions summary {
     display: none;
   }
 
+  .kanban-card-move-modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.3rem;
+    margin: 0.15rem 0 0.45rem;
+  }
+
+  .kanban-card-move-mode {
+    min-height: 44px;
+    margin: 0;
+    padding: 0.35rem 0.3rem;
+    border: 1px solid var(--kanban-line);
+    background: var(--kanban-card);
+    color: var(--kanban-ink);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .kanban-card-move-mode[aria-pressed="true"] {
+    background: var(--theme-banner-bg, #0f2744);
+    border-color: var(--theme-banner-bg, #0f2744);
+    color: var(--theme-banner-fg, #f7f4ec);
+  }
+
+  .kanban-card-move-panel[hidden] {
+    display: none;
+  }
+
   .kanban-card-reorder {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.4rem;
-    margin: 0.15rem 0 0.45rem;
+    margin: 0;
   }
 
   .kanban-card-reorder-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
     min-height: 44px;
     margin: 0;
     padding: 0.4rem 0.5rem;
@@ -547,6 +631,10 @@ html[data-mode="night"] .kanban-card-actions summary {
     cursor: pointer;
   }
 
+  .kanban-card-reorder-btn i {
+    font-size: 0.82rem;
+  }
+
   .kanban-card-reorder-btn:disabled {
     opacity: 0.45;
     cursor: default;
@@ -556,7 +644,7 @@ html[data-mode="night"] .kanban-card-actions summary {
     display: block;
     width: 100%;
     min-height: 44px;
-    margin: 0.15rem 0 0.1rem;
+    margin: 0;
     padding: 0.45rem 0.55rem;
     border: 1px solid var(--kanban-line);
     background: color-mix(in srgb, var(--kanban-column) 55%, var(--kanban-card));
