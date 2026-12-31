@@ -14,6 +14,15 @@
         "value": "inter",
         "createdAt": "2026-12-17T10:18:55.705Z",
         "reason": "user confirmed: existing classic theme font, predates this change"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "themes/3d-games/theme.css"
+        ],
+        "createdAt": "2026-12-31T21:29:43.553Z",
+        "reason": "user confirmed: existing lime card stripe is part of the 3D theme, predates this change"
       }
     ]
   }
