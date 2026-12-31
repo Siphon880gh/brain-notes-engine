@@ -304,6 +304,9 @@ var addonSearch = {
                                     setTimeout(() => {
                                         const noteHeadingElement = document.querySelector(jumpToNoteHeading);
                                         if (noteHeadingElement) {
+                                            if (typeof revealNoteHeading === "function") {
+                                                revealNoteHeading(noteHeadingElement);
+                                            }
                                             noteHeadingElement.scrollIntoView({behavior:"instant"});
                                             window.addEventListener("scrollend", () => {
                                                 window.scrollBy({ top: -30, behavior: "smooth" });

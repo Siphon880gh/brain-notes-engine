@@ -199,16 +199,22 @@ function goToItem() {
  * In the note: setTableOfContents makes TOC menu (aka #mobile-tap) at top right appear
  */
 
+function setTocPanelOpen(open) {
+    const tap = document.querySelector("#mobile-tap");
+    if (tap) tap.classList.toggle("active", !!open);
+    document.body.classList.toggle("toc-panel-open", !!open);
+}
+
 (function () {
     var onTopicsReady = function () {
         document.body.addEventListener("click", (event) => {
-            if (!event.target.matches('#toc-toggler') && !event.target.closest('#toc-toggler')) {
-                document.querySelector('#mobile-tap').classList.remove('active');
-            }
+            if (event.target.closest("#toc-toggler") || event.target.closest("#toc")) return;
+            setTocPanelOpen(false);
         })
         document.getElementById("toc-toggler").addEventListener("click", (event) => {
             event.preventDefault();
-            document.querySelector('#mobile-tap').classList.toggle('active');
+            const tap = document.querySelector("#mobile-tap");
+            setTocPanelOpen(!(tap && tap.classList.contains("active")));
         });
     };
     if (window.__topicsReady) onTopicsReady();
@@ -278,7 +284,9 @@ function setTableOfContents(tocEl, markdownContentEl) {
         numbering += ". ";
         
         // Set the link text with numbering
-        const originalText = heading.textContent.replaceAll("🔗", "").trim();
+        const headingClone = heading.cloneNode(true);
+        headingClone.querySelectorAll(".heading-collapse-toggle").forEach((node) => node.remove());
+        const originalText = headingClone.textContent.replaceAll("🔗", "").trim();
         link.textContent = numbering + originalText;
         link.classList.add("toc-link");
 
@@ -295,6 +303,9 @@ function setTableOfContents(tocEl, markdownContentEl) {
                 history.pushState(null, null, href);
             }
             
+            const jumpedHeading = document.getElementById(ref);
+            if (jumpedHeading) revealNoteHeading(jumpedHeading);
+
             // Make up for the document title covering the heading you jumped to.
             setTimeout(() => {
                 window.scrollTo({ top: window.scrollY - 60 })
@@ -314,11 +325,18 @@ function setTableOfContents(tocEl, markdownContentEl) {
         // link.style.pointerEvents = "auto";
 
         div.appendChild(link);
+        div.dataset.headingId = ref;
+        addTocHeadingCollapseActions(div, heading);
         tocEl.appendChild(div);
 
         // Store the mapping between heading and its TOC link
         headingToLinkMap.set(heading, link);
     });
+
+    if (markdownContentEl.querySelector(".heading-collapsible")) {
+        tocEl.insertBefore(createTocCollapseToolbar(), tocEl.firstChild);
+        syncTocCollapseControls();
+    }
 
     if (headings.length) {
         document.querySelector('#toc-toggler').classList.add('filled')
@@ -326,6 +344,7 @@ function setTableOfContents(tocEl, markdownContentEl) {
     } else {
         document.querySelector('#toc-toggler').classList.remove('filled')
         document.querySelector('#toc-toggler').style.display = 'none'
+        setTocPanelOpen(false);
     }
 
     // Set up Intersection Observer to track which headings are in view
@@ -350,6 +369,339 @@ function setTableOfContents(tocEl, markdownContentEl) {
     // Start observing all headings
     headings.forEach(heading => observer.observe(heading));
 } // setTableOfContents
+
+const headingCollapseBodies = new WeakMap();
+
+function isNoteHeadingElement(element) {
+    return !!(element && /^H[1-6]$/.test(element.tagName));
+}
+
+function noteHeadingLevel(element) {
+    return parseInt(element.tagName[1], 10);
+}
+
+function collectHeadingSectionBodyNodes(heading) {
+    const level = noteHeadingLevel(heading);
+    const nodes = [];
+    const section = heading.parentElement && heading.parentElement.classList.contains("heading-section")
+        ? heading.parentElement
+        : null;
+    let node = heading.nextElementSibling;
+
+    while (node) {
+        if (section && node.parentElement !== section) break;
+        if (!section && isNoteHeadingElement(node) && noteHeadingLevel(node) <= level) break;
+        nodes.push(node);
+        node = node.nextElementSibling;
+    }
+
+    return nodes;
+}
+
+function setHeadingSectionCollapsed(heading, collapsed) {
+    const bodyNodes = headingCollapseBodies.get(heading) || [];
+    const toggle = heading.querySelector(".heading-collapse-toggle");
+
+    bodyNodes.forEach((node) => {
+        node.classList.toggle("heading-section-body-hidden", collapsed);
+    });
+
+    heading.classList.toggle("is-collapsed", collapsed);
+    heading.setAttribute("aria-expanded", collapsed ? "false" : "true");
+
+    if (toggle) {
+        toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        toggle.setAttribute("aria-label", collapsed ? "Expand section" : "Collapse section");
+        toggle.title = collapsed ? "Expand section" : "Collapse section";
+    }
+
+    syncTocCollapseControls();
+}
+
+function revealNoteHeading(heading) {
+    if (!isNoteHeadingElement(heading)) return;
+
+    const root = heading.closest("#summary-inner") || document;
+    root.querySelectorAll("h1.heading-collapsible, h2.heading-collapsible, h3.heading-collapsible, h4.heading-collapsible, h5.heading-collapsible, h6.heading-collapsible").forEach((candidate) => {
+        const bodyNodes = headingCollapseBodies.get(candidate) || [];
+        const containsTarget = bodyNodes.some((node) => node === heading || node.contains(heading));
+        if (containsTarget && candidate.classList.contains("is-collapsed")) {
+            setHeadingSectionCollapsed(candidate, false);
+        }
+    });
+
+    if (heading.classList.contains("is-collapsed")) {
+        setHeadingSectionCollapsed(heading, false);
+    }
+}
+
+function headingClickShouldToggle(event) {
+    if (event.target.closest("a, img")) return false;
+    const selection = window.getSelection && window.getSelection();
+    if (selection && String(selection).trim()) return false;
+    return true;
+}
+
+function enableHeadingSectionCollapse(container) {
+    if (!container) return;
+
+    container.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((heading) => {
+        if (heading.classList.contains("heading-collapsible")) return;
+
+        const bodyNodes = collectHeadingSectionBodyNodes(heading);
+        if (!bodyNodes.length) return;
+
+        headingCollapseBodies.set(heading, bodyNodes);
+        heading.classList.add("heading-collapsible");
+        heading.setAttribute("aria-expanded", "true");
+
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "heading-collapse-toggle";
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.setAttribute("aria-label", "Collapse section");
+        toggle.title = "Collapse section";
+        toggle.innerHTML = '<i class="fas fa-chevron-down" aria-hidden="true"></i>';
+        heading.insertBefore(toggle, heading.firstChild);
+
+        heading.addEventListener("click", (event) => {
+            if (!headingClickShouldToggle(event)) return;
+            const collapsed = heading.getAttribute("aria-expanded") !== "false";
+            setHeadingSectionCollapsed(heading, collapsed);
+        });
+    });
+
+    if (window.location.hash) {
+        try {
+            const hashedHeading = container.querySelector(window.location.hash) || document.querySelector(window.location.hash);
+            if (hashedHeading) revealNoteHeading(hashedHeading);
+        } catch (e) {
+            // Ignore hashes that are not valid selectors.
+        }
+    }
+}
+
+function collapsibleHeadingSelector() {
+    return "h1.heading-collapsible, h2.heading-collapsible, h3.heading-collapsible, h4.heading-collapsible, h5.heading-collapsible, h6.heading-collapsible";
+}
+
+function getNoteHeadingRoot(heading) {
+    return (heading && heading.closest("#summary-inner")) || document.getElementById("summary-inner") || document;
+}
+
+function collectAllCollapsibleHeadings(root) {
+    return Array.from((root || getNoteHeadingRoot()).querySelectorAll(collapsibleHeadingSelector()));
+}
+
+function collectLevelCollapsibleHeadings(heading) {
+    if (!isNoteHeadingElement(heading)) return [];
+    const root = getNoteHeadingRoot(heading);
+    const level = noteHeadingLevel(heading);
+    return collectAllCollapsibleHeadings(root).filter((candidate) => noteHeadingLevel(candidate) === level);
+}
+
+function collectAncestryCollapsibleHeadings(heading) {
+    if (!heading || !heading.classList.contains("heading-collapsible")) return [];
+
+    const headings = [heading];
+    const bodyNodes = headingCollapseBodies.get(heading) || collectHeadingSectionBodyNodes(heading);
+    bodyNodes.forEach((node) => {
+        if (isNoteHeadingElement(node) && node.classList.contains("heading-collapsible")) {
+            headings.push(node);
+        }
+        if (node.querySelectorAll) {
+            node.querySelectorAll(collapsibleHeadingSelector()).forEach((nested) => headings.push(nested));
+        }
+    });
+    return headings;
+}
+
+function headingScopeIsFullyCollapsed(headings) {
+    return headings.length > 0 && headings.every((heading) => heading.classList.contains("is-collapsed"));
+}
+
+function setHeadingScopeCollapsed(headings, collapsed) {
+    headings.forEach((heading) => {
+        if (!heading.classList.contains("heading-collapsible")) return;
+        if (!collapsed) revealNoteHeading(heading);
+        setHeadingSectionCollapsed(heading, collapsed);
+    });
+}
+
+function tocHeadingFromItem(item) {
+    const headingId = item && item.dataset ? item.dataset.headingId : "";
+    return headingId ? document.getElementById(headingId) : null;
+}
+
+function stopTocControlEvent(event) {
+    event.preventDefault();
+    event.stopPropagation();
+}
+
+let tocCollapseToastTimer = 0;
+
+function getTocCollapseToast() {
+    let toast = document.getElementById("toc-collapse-toast");
+    if (toast) return toast;
+    toast = document.createElement("div");
+    toast.id = "toc-collapse-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    document.body.appendChild(toast);
+    return toast;
+}
+
+function showTocCollapseToast(message) {
+    if (!message) return;
+    const toast = getTocCollapseToast();
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    window.clearTimeout(tocCollapseToastTimer);
+}
+
+function hideTocCollapseToast() {
+    const toast = document.getElementById("toc-collapse-toast");
+    if (!toast) return;
+    window.clearTimeout(tocCollapseToastTimer);
+    tocCollapseToastTimer = window.setTimeout(() => {
+        toast.classList.remove("is-visible");
+    }, 80);
+}
+
+function setTocCollapseButtonContent(button, iconClass, label) {
+    let icon = button.querySelector("i");
+    if (!icon) {
+        button.innerHTML = '<i class="fas ' + iconClass + '" aria-hidden="true"></i>';
+    } else {
+        icon.className = "fas " + iconClass;
+    }
+    button.removeAttribute("title");
+    button.setAttribute("aria-label", label);
+}
+
+function createTocCollapseButton(iconClass, label, onClick) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "toc-collapse-btn";
+    setTocCollapseButtonContent(button, iconClass, label);
+    button.addEventListener("mouseenter", () => showTocCollapseToast(button.getAttribute("aria-label")));
+    button.addEventListener("focus", () => showTocCollapseToast(button.getAttribute("aria-label")));
+    button.addEventListener("mouseleave", () => {
+        if (document.activeElement !== button) hideTocCollapseToast();
+    });
+    button.addEventListener("blur", () => {
+        if (!button.matches(":hover")) hideTocCollapseToast();
+    });
+    button.addEventListener("click", (event) => {
+        stopTocControlEvent(event);
+        onClick(button);
+        showTocCollapseToast(button.getAttribute("aria-label"));
+    });
+    return button;
+}
+
+function createTocCollapseToolbar() {
+    const toolbar = document.createElement("div");
+    toolbar.className = "toc-collapse-toolbar";
+
+    const collapseAll = createTocCollapseButton("fa-compress-alt", "Collapse all headings", () => {
+        setHeadingScopeCollapsed(collectAllCollapsibleHeadings(), true);
+    });
+    collapseAll.dataset.tocAll = "collapse";
+
+    const expandAll = createTocCollapseButton("fa-expand-alt", "Expand all headings", () => {
+        setHeadingScopeCollapsed(collectAllCollapsibleHeadings(), false);
+    });
+    expandAll.dataset.tocAll = "expand";
+
+    toolbar.appendChild(collapseAll);
+    toolbar.appendChild(expandAll);
+
+    return toolbar;
+}
+
+function addTocHeadingCollapseActions(item, heading) {
+    if (!heading.classList.contains("heading-collapsible")) return;
+
+    const actions = document.createElement("div");
+    actions.className = "toc-collapse-actions";
+
+    const onlyButton = createTocCollapseButton("fa-minus", "Collapse this heading only", () => {
+        const target = tocHeadingFromItem(item);
+        if (!target) return;
+        const collapsed = !target.classList.contains("is-collapsed");
+        if (!collapsed) revealNoteHeading(target);
+        setHeadingSectionCollapsed(target, collapsed);
+    });
+    onlyButton.dataset.tocScope = "only";
+
+    const levelButton = createTocCollapseButton("fa-layer-group", "Collapse all at this level", () => {
+        const target = tocHeadingFromItem(item);
+        if (!target) return;
+        const headings = collectLevelCollapsibleHeadings(target);
+        setHeadingScopeCollapsed(headings, !headingScopeIsFullyCollapsed(headings));
+    });
+    levelButton.dataset.tocScope = "level";
+
+    const ancestryButton = createTocCollapseButton("fa-sitemap", "Collapse down the ancestry", () => {
+        const target = tocHeadingFromItem(item);
+        if (!target) return;
+        const headings = collectAncestryCollapsibleHeadings(target);
+        setHeadingScopeCollapsed(headings, !headingScopeIsFullyCollapsed(headings));
+    });
+    ancestryButton.dataset.tocScope = "ancestry";
+
+    actions.appendChild(onlyButton);
+    actions.appendChild(levelButton);
+    actions.appendChild(ancestryButton);
+    item.appendChild(actions);
+}
+
+function syncTocCollapseControls() {
+    const tocEl = document.getElementById("toc");
+    if (!tocEl) return;
+
+    const allHeadings = collectAllCollapsibleHeadings();
+    const allCollapsed = headingScopeIsFullyCollapsed(allHeadings);
+    const toolbar = tocEl.querySelector(".toc-collapse-toolbar");
+    if (toolbar) {
+        const buttons = toolbar.querySelectorAll(".toc-collapse-btn");
+        if (buttons[0]) buttons[0].disabled = allHeadings.length === 0 || allCollapsed;
+        if (buttons[1]) buttons[1].disabled = allHeadings.length === 0 || allHeadings.every((heading) => !heading.classList.contains("is-collapsed"));
+    }
+
+    tocEl.querySelectorAll("[data-heading-id]").forEach((item) => {
+        const heading = tocHeadingFromItem(item);
+        const collapsed = !!(heading && heading.classList.contains("is-collapsed"));
+        item.classList.toggle("is-collapsed", collapsed);
+
+        const onlyButton = item.querySelector('[data-toc-scope="only"]');
+        if (onlyButton && heading) {
+            const title = collapsed ? "Expand this heading only" : "Collapse this heading only";
+            setTocCollapseButtonContent(onlyButton, collapsed ? "fa-plus" : "fa-minus", title);
+            onlyButton.classList.toggle("is-collapsed", collapsed);
+        }
+
+        const levelButton = item.querySelector('[data-toc-scope="level"]');
+        if (levelButton && heading) {
+            const levelCollapsed = headingScopeIsFullyCollapsed(collectLevelCollapsibleHeadings(heading));
+            const title = levelCollapsed ? "Expand all at this level" : "Collapse all at this level";
+            setTocCollapseButtonContent(levelButton, "fa-layer-group", title);
+            levelButton.classList.toggle("is-collapsed", levelCollapsed);
+        }
+
+        const ancestryButton = item.querySelector('[data-toc-scope="ancestry"]');
+        if (ancestryButton && heading) {
+            const ancestryCollapsed = headingScopeIsFullyCollapsed(collectAncestryCollapsibleHeadings(heading));
+            const title = ancestryCollapsed ? "Expand down the ancestry" : "Collapse down the ancestry";
+            setTocCollapseButtonContent(ancestryButton, "fa-sitemap", title);
+            ancestryButton.classList.toggle("is-collapsed", ancestryCollapsed);
+        }
+    });
+}
+
+window.revealNoteHeading = revealNoteHeading;
+window.enableHeadingSectionCollapse = enableHeadingSectionCollapse;
 
 // Helper function to convert numbers to Roman numerals
 function toRomanNumeral(num) {
@@ -1251,6 +1603,7 @@ function openNote(id) {
             let markdownContentEl = window.document.querySelector("#summary-inner")
             // Reset TOC numbering class for new note
             tocEl.classList.remove('toc-numbered');
+            enableHeadingSectionCollapse(markdownContentEl);
             setTableOfContents(tocEl, markdownContentEl);
 
             // Add progress markers on the left
@@ -1976,6 +2329,7 @@ async function renderDecryptedContent(decryptedContent, title, summaryInnerEl, f
     let tocEl = window.document.querySelector("#toc");
     let markdownContentEl = summaryInnerEl;
     tocEl.classList.remove('toc-numbered');
+    enableHeadingSectionCollapse(markdownContentEl);
     if (typeof setTableOfContents === 'function') {
         setTableOfContents(tocEl, markdownContentEl);
     }
@@ -2248,6 +2602,7 @@ function handlePrivateBlockedContent(title, noteId) {
 
     // Hide TOC for blocked content
     document.querySelector('#toc-toggler').style.display = 'none';
+    setTocPanelOpen(false);
     
     // Hide mindmap button for blocked content
     const mindmapButton = document.querySelector('#mindmap-button');

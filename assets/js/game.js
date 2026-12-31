@@ -55,9 +55,22 @@
         fogCovers: 2
     };
 
+    function revealCollapsedNoteContent(root) {
+        if (!root) return;
+        root.querySelectorAll(".heading-section-body-hidden").forEach((el) => {
+            el.classList.remove("heading-section-body-hidden");
+        });
+        root.querySelectorAll(".heading-collapse-toggle").forEach((el) => el.remove());
+    }
+
     function lessonText() {
         const note = document.getElementById("summary-inner");
-        return note ? note.innerText.trim() : "";
+        if (!note) return "";
+        const hidden = Array.from(note.querySelectorAll(".heading-section-body-hidden"));
+        hidden.forEach((el) => el.classList.remove("heading-section-body-hidden"));
+        const text = note.innerText.trim();
+        hidden.forEach((el) => el.classList.add("heading-section-body-hidden"));
+        return text;
     }
 
     function collectCodeSnippets() {
@@ -72,6 +85,7 @@
     function readableText(node) {
         const clone = node.cloneNode(true);
         clone.querySelectorAll(".line-numbers-gutter, .code-copy-btn, .scroll-marker").forEach((el) => el.remove());
+        revealCollapsedNoteContent(clone);
         return clone.innerText.replaceAll("🔗", "").trim();
     }
 
@@ -91,7 +105,9 @@
         const note = document.getElementById("summary-inner");
         if (!note) return [];
         return Array.from(note.querySelectorAll("h1, h2, h3, h4, h5, h6")).map((heading) => {
-            const title = heading.textContent.replaceAll("🔗", "").trim();
+            const titleClone = heading.cloneNode(true);
+            titleClone.querySelectorAll(".heading-collapse-toggle").forEach((el) => el.remove());
+            const title = titleClone.textContent.replaceAll("🔗", "").trim();
             const text = sectionText(heading);
             return {
                 title: title || "Untitled section",
@@ -1142,6 +1158,7 @@
         clone.removeAttribute("id");
         clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
         clone.querySelectorAll(".line-numbers-gutter, .code-copy-btn, .scroll-marker").forEach((el) => el.remove());
+        revealCollapsedNoteContent(clone);
         highlightArticleEl.innerHTML = "";
         highlightArticleEl.appendChild(clone);
         pendingPassage = "";

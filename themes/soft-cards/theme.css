@@ -109,7 +109,8 @@ html[data-theme="soft-cards"] #corner-controls .toc-button {
   position: absolute;
   right: 0;
   pointer-events: auto;
-  transition: top 0.55s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  transform: none;
+  transition: top 0.55s ease, box-shadow 0.3s ease;
 }
 html[data-theme="soft-cards"] #corner-controls .private-auth-button {
   top: 46px;
@@ -122,6 +123,10 @@ html[data-theme="soft-cards"] #corner-controls:has(.toc-button.filled):hover .to
 }
 html[data-theme="soft-cards"] #corner-controls:has(.toc-button.filled):hover .private-auth-button {
   top: 74px;
+}
+html[data-theme="soft-cards"] body.toc-panel-open #corner-controls {
+  right: calc(18px + var(--toc-panel-width));
+  transition: right 0.35s ease;
 }
 
 /* Soft card shell around explore */

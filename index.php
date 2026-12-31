@@ -90,7 +90,7 @@
 
     <!-- CSS Assets -->
     <link href="<?php echo brainAssetUrl('assets/css/index.css'); ?>" rel="stylesheet">
-    <link id="theme-css" href="<?php echo htmlspecialchars($themeCssPath, ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
+    <link id="theme-css" href="<?php echo brainAssetUrl($themeCssPath); ?>" rel="stylesheet">
     <script>
     window.DevBrainThemeConfig = <?php echo $themeConfigJson; ?>;
     (function () {
@@ -629,9 +629,9 @@
     <!-- Table of Contents Button (shows only when TOC content detected) -->
     <button id="toc-toggler" class="toc-button" title="Table of Contents" style="display: none;">
         <i class="fas fa-list"></i>
-        <div id="mobile-tap" style="display: none;"></div>
-        <div id="toc"></div>
     </button>
+    <div id="mobile-tap" style="display: none;"></div>
+    <div id="toc"></div>
 
     <!-- Mindmap Button (shows only when mindmap content detected) -->
     <button id="mindmap-button" class="mindmap-button" title="Mindmap" style="display: none;">
