@@ -183,6 +183,20 @@ html[data-theme="classic"] body.toc-panel-open #corner-controls {
     right: 10px;
   }
 }
+/* Touch has no hover to spread the pair, so keep them separated at all times. */
+@media screen and (max-width: 768px), screen and (hover: none) {
+  html[data-theme="classic"] #corner-controls:has(.toc-button.filled) {
+    height: 112px;
+  }
+  html[data-theme="classic"] #corner-controls:has(.toc-button.filled) .toc-button,
+  html[data-theme="classic"] #corner-controls:has(.toc-button.filled):hover .toc-button {
+    top: 0;
+  }
+  html[data-theme="classic"] #corner-controls:has(.toc-button.filled) .private-auth-button,
+  html[data-theme="classic"] #corner-controls:has(.toc-button.filled):hover .private-auth-button {
+    top: 60px;
+  }
+}
 
 /* Featured lesson card */
 html[data-theme="classic"] .card.card-primary {

@@ -133,6 +133,20 @@ html[data-theme="soft-cards"] body.toc-panel-open #corner-controls {
     right: 10px;
   }
 }
+/* Touch has no hover to spread the pair, so keep them separated at all times. */
+@media screen and (max-width: 768px), screen and (hover: none) {
+  html[data-theme="soft-cards"] #corner-controls:has(.toc-button.filled) {
+    height: 110px;
+  }
+  html[data-theme="soft-cards"] #corner-controls:has(.toc-button.filled) .toc-button,
+  html[data-theme="soft-cards"] #corner-controls:has(.toc-button.filled):hover .toc-button {
+    top: 0;
+  }
+  html[data-theme="soft-cards"] #corner-controls:has(.toc-button.filled) .private-auth-button,
+  html[data-theme="soft-cards"] #corner-controls:has(.toc-button.filled):hover .private-auth-button {
+    top: 60px;
+  }
+}
 
 /* Soft card shell around explore */
 html[data-theme="soft-cards"] .card.card-primary {
