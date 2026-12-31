@@ -222,7 +222,7 @@ html[data-theme="classic"] #summary-inner .img-wrapper {
   max-width: 100%;
   min-width: 0;
 }
-html[data-theme="classic"] #side-a img,
+html[data-theme="classic"] #side-a img:not(:where(.youtube-facade-poster)),
 html[data-theme="classic"] #summary-inner .img-wrapper > img {
   max-width: calc(100% - 2.75rem);
   width: auto;

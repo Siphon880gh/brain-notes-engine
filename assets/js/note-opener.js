@@ -744,6 +744,258 @@ function scrollWithOffset(element, offset = -70) {
     }, { once: true });
 } // scrollWithOffset
 
+const MEDIA_ALIGN_KEYS = {
+    img: "wi__brain__img_align",
+    yt: "wi__brain__yt_align",
+};
+
+const MEDIA_SIZE_KEYS = {
+    img: "wi__brain__img_size",
+    yt: "wi__brain__yt_size",
+};
+
+function mediaTypeFromWrapper(wrapper) {
+    const media = wrapper && wrapper.children[0];
+    if (media && media.classList.contains("responsive-iframe-container")) return "yt";
+    return "img";
+}
+
+function getMediaAlign(type) {
+    let saved = "";
+    try {
+        saved = localStorage.getItem(MEDIA_ALIGN_KEYS[type]) || "";
+    } catch (e) {}
+    if (saved === "left" || saved === "right" || saved === "center") return saved;
+    return "center";
+}
+
+function alignIconClass(align) {
+    if (align === "left") return "fas fa-align-left";
+    if (align === "right") return "fas fa-align-right";
+    return "fas fa-align-center";
+}
+
+function applyMediaAlignToWrapper(wrapper, align) {
+    if (!wrapper) return;
+    wrapper.classList.remove("align-left", "align-center", "align-right");
+    wrapper.classList.add("align-" + align);
+    const btn = wrapper.querySelector(".img-align-btn");
+    if (btn) {
+        btn.className = alignIconClass(align) + " clickable img-align-btn";
+        btn.setAttribute("aria-label", mediaTypeFromWrapper(wrapper) === "yt" ? "Align video embeds" : "Align images");
+    }
+}
+
+function applyMediaAlign(type, align) {
+    try {
+        localStorage.setItem(MEDIA_ALIGN_KEYS[type], align);
+    } catch (e) {}
+    document.querySelectorAll("#summary-inner .img-wrapper").forEach((wrapper) => {
+        if (mediaTypeFromWrapper(wrapper) !== type) return;
+        applyMediaAlignToWrapper(wrapper, align);
+    });
+}
+
+function getMediaSize(type) {
+    let saved = "";
+    try {
+        saved = localStorage.getItem(MEDIA_SIZE_KEYS[type]) || "";
+    } catch (e) {}
+    if (saved === "state-1" || saved === "state-2" || saved === "default") return saved;
+    return "default";
+}
+
+function applyMediaSizeToElement(media, size) {
+    if (!media) return;
+    media.classList.remove("state-1", "state-2", "state-3");
+    if (size === "state-1" || size === "state-2") media.classList.add(size);
+}
+
+function applyMediaSize(type, size) {
+    try {
+        localStorage.setItem(MEDIA_SIZE_KEYS[type], size);
+    } catch (e) {}
+    document.querySelectorAll("#summary-inner .img-wrapper").forEach((wrapper) => {
+        if (mediaTypeFromWrapper(wrapper) !== type) return;
+        applyMediaSizeToElement(wrapper.children[0], size);
+    });
+}
+
+function closeMediaAlignPopover() {
+    const pop = document.getElementById("media-align-popover");
+    if (pop) pop.remove();
+    document.removeEventListener("click", onMediaAlignDocumentClick, true);
+    document.removeEventListener("keydown", onMediaAlignKeydown);
+}
+
+function onMediaAlignDocumentClick(event) {
+    const pop = document.getElementById("media-align-popover");
+    if (!pop) return;
+    if (pop.contains(event.target) || event.target.closest(".img-align-btn")) return;
+    closeMediaAlignPopover();
+}
+
+function onMediaAlignKeydown(event) {
+    if (event.key === "Escape") closeMediaAlignPopover();
+}
+
+function closeMediaSizePopover() {
+    const pop = document.getElementById("media-size-popover");
+    if (pop) pop.remove();
+    document.removeEventListener("click", onMediaSizeDocumentClick, true);
+    document.removeEventListener("keydown", onMediaSizeKeydown);
+}
+
+function onMediaSizeDocumentClick(event) {
+    const pop = document.getElementById("media-size-popover");
+    if (!pop) return;
+    if (pop.contains(event.target) || event.target.closest(".img-size-btn")) return;
+    closeMediaSizePopover();
+}
+
+function onMediaSizeKeydown(event) {
+    if (event.key === "Escape") closeMediaSizePopover();
+}
+
+function openMediaSizePopover(anchor, type) {
+    const existing = document.getElementById("media-size-popover");
+    if (existing && existing.dataset.anchorId === anchor.dataset.sizeAnchor) {
+        closeMediaSizePopover();
+        return;
+    }
+    closeMediaAlignPopover();
+    closeMediaSizePopover();
+
+    if (!anchor.dataset.sizeAnchor) {
+        anchor.dataset.sizeAnchor = "size-" + Math.random().toString(36).slice(2);
+    }
+
+    const current = getMediaSize(type);
+    const pop = document.createElement("div");
+    pop.id = "media-size-popover";
+    pop.className = "media-align-popover media-size-popover";
+    pop.dataset.anchorId = anchor.dataset.sizeAnchor;
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", type === "yt" ? "Video embed size" : "Image size");
+
+    const options = document.createElement("div");
+    options.className = "media-align-options";
+    const levels = type === "yt"
+        ? [["default", "Full"], ["state-1", "Large"], ["state-2", "Medium"]]
+        : [["default", "Full"], ["state-1", "80%"], ["state-2", "65%"]];
+    levels.forEach(([size, label]) => {
+        const choice = document.createElement("button");
+        choice.type = "button";
+        choice.className = "media-align-choice" + (size === current ? " is-active" : "");
+        choice.dataset.size = size;
+        choice.innerHTML = "<span>" + label + "</span>";
+        choice.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            applyMediaSize(type, size);
+            closeMediaSizePopover();
+        });
+        options.appendChild(choice);
+    });
+
+    const note = document.createElement("p");
+    note.className = "media-align-note";
+    note.textContent = type === "yt"
+        ? "This size applies to all video embeds in all notes."
+        : "This size applies to all images in all notes.";
+
+    pop.appendChild(options);
+    pop.appendChild(note);
+    document.body.appendChild(pop);
+
+    const rect = anchor.getBoundingClientRect();
+    const popRect = pop.getBoundingClientRect();
+    let left = rect.left;
+    let top = rect.bottom + 6;
+    if (left + popRect.width > window.innerWidth - 8) {
+        left = window.innerWidth - popRect.width - 8;
+    }
+    if (left < 8) left = 8;
+    if (top + popRect.height > window.innerHeight - 8) {
+        top = rect.top - popRect.height - 6;
+    }
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+
+    document.addEventListener("click", onMediaSizeDocumentClick, true);
+    document.addEventListener("keydown", onMediaSizeKeydown);
+}
+
+function openMediaAlignPopover(anchor, type) {
+    closeMediaSizePopover();
+    const existing = document.getElementById("media-align-popover");
+    if (existing && existing.dataset.anchorId === anchor.dataset.alignAnchor) {
+        closeMediaAlignPopover();
+        return;
+    }
+    closeMediaAlignPopover();
+
+    if (!anchor.dataset.alignAnchor) {
+        anchor.dataset.alignAnchor = "align-" + Math.random().toString(36).slice(2);
+    }
+
+    const current = getMediaAlign(type);
+    const pop = document.createElement("div");
+    pop.id = "media-align-popover";
+    pop.className = "media-align-popover";
+    pop.dataset.anchorId = anchor.dataset.alignAnchor;
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", type === "yt" ? "Video embed alignment" : "Image alignment");
+
+    const options = document.createElement("div");
+    options.className = "media-align-options";
+    [
+        ["left", "Left"],
+        ["center", "Center"],
+        ["right", "Right"],
+    ].forEach(([align, label]) => {
+        const choice = document.createElement("button");
+        choice.type = "button";
+        choice.className = "media-align-choice" + (align === current ? " is-active" : "");
+        choice.dataset.align = align;
+        choice.innerHTML = '<i class="' + alignIconClass(align) + '" aria-hidden="true"></i><span>' + label + "</span>";
+        choice.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            applyMediaAlign(type, align);
+            closeMediaAlignPopover();
+        });
+        options.appendChild(choice);
+    });
+
+    const note = document.createElement("p");
+    note.className = "media-align-note";
+    note.textContent = type === "yt"
+        ? "This alignment applies to all video embeds in all notes."
+        : "This alignment applies to all images in all notes.";
+
+    pop.appendChild(options);
+    pop.appendChild(note);
+    document.body.appendChild(pop);
+
+    const rect = anchor.getBoundingClientRect();
+    const popRect = pop.getBoundingClientRect();
+    let left = rect.left;
+    let top = rect.bottom + 6;
+    if (left + popRect.width > window.innerWidth - 8) {
+        left = window.innerWidth - popRect.width - 8;
+    }
+    if (left < 8) left = 8;
+    if (top + popRect.height > window.innerHeight - 8) {
+        top = rect.top - popRect.height - 6;
+    }
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+
+    document.addEventListener("click", onMediaAlignDocumentClick, true);
+    document.addEventListener("keydown", onMediaAlignKeydown);
+}
+
 /**
  * New note is loaded. Check if any settings for img or youtube iframes have been saved to apply to all persistently
  */
@@ -784,7 +1036,11 @@ function loadAnyPersistentNoteConfigs() {
     // Process 'wi__brain__yt'
     processKey('wi__brain__yt', '.img-wrapper > .responsive-iframe-container');
 
-
+    document.querySelectorAll("#summary-inner .img-wrapper").forEach((wrapper) => {
+        const mediaType = mediaTypeFromWrapper(wrapper);
+        applyMediaAlignToWrapper(wrapper, getMediaAlign(mediaType));
+        applyMediaSizeToElement(wrapper.children[0], getMediaSize(mediaType));
+    });
 } // loadAnyPersistentNoteConfigs
 
 /**
@@ -796,7 +1052,8 @@ function loadAnyPersistentNoteConfigs() {
 function enhanceWithImageButtons(img, type) {
     // Create a wrapper div with the specified classes
     const wrapperDiv = document.createElement('div');
-    wrapperDiv.className = 'img-wrapper flex flex-row flex-start';
+    wrapperDiv.className = 'img-wrapper align-center';
+    wrapperDiv.dataset.mediaType = type === "yt" ? "yt" : "img";
 
     // Insert the image inside the wrapper div
     img.parentNode.insertBefore(wrapperDiv, img);
@@ -808,12 +1065,6 @@ function enhanceWithImageButtons(img, type) {
 
     const iconGroupA = document.createElement('div');
     iconGroupA.className = 'flex flex-col gap-6 p-2';
-
-    const iconGroupB = document.createElement('div');
-    iconGroupB.className = 'flex flex-col gap-6 p-2';
-
-    const iconGroupC = document.createElement('div');
-    iconGroupC.className = 'flex flex-col gap-6 p-2';
 
     // Add the icons
     const icon1 = document.createElement('i');
@@ -837,17 +1088,46 @@ function enhanceWithImageButtons(img, type) {
         }
     } // icon1
 
-    // const icon2 = document.createElement('i');
-    // icon2.className = 'fas fa-align-center clickable';
-    // icon2.onclick = (event) => {
-    //     const imgWrapper = event.target.closest(".img-wrapper")
-    //     // const img = imgWrapper.querySelector("img");
-    //     const img = imgWrapper.children[0];
-    //     img.classList.toggle("centered");
-    // } // icon2
-
     iconGroupA.appendChild(icon1);
-    // iconGroupA.appendChild(icon2);
+
+    const mediaType = type === "yt" ? "yt" : "img";
+    const iconSize = document.createElement("i");
+    iconSize.className = "fas fa-search clickable img-size-btn";
+    iconSize.title = mediaType === "yt" ? "Size all video embeds" : "Size all images";
+    iconSize.setAttribute("role", "button");
+    iconSize.setAttribute("tabindex", "0");
+    iconSize.setAttribute("aria-label", iconSize.title);
+    iconSize.onclick = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        openMediaSizePopover(iconSize, mediaType);
+    };
+    iconSize.onkeydown = (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openMediaSizePopover(iconSize, mediaType);
+        }
+    };
+    iconGroupA.appendChild(iconSize);
+
+    const iconAlign = document.createElement("i");
+    iconAlign.className = alignIconClass(getMediaAlign(mediaType)) + " clickable img-align-btn";
+    iconAlign.title = mediaType === "yt" ? "Align video embeds" : "Align images";
+    iconAlign.setAttribute("role", "button");
+    iconAlign.setAttribute("tabindex", "0");
+    iconAlign.setAttribute("aria-label", iconAlign.title);
+    iconAlign.onclick = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        openMediaAlignPopover(iconAlign, mediaType);
+    };
+    iconAlign.onkeydown = (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openMediaAlignPopover(iconAlign, mediaType);
+        }
+    };
+    iconGroupA.appendChild(iconAlign);
 
     const icon3 = document.createElement('i');
     icon3.className = 'fas fa-level-down-alt clickable';
@@ -877,13 +1157,13 @@ function enhanceWithImageButtons(img, type) {
         // debugger;
         scrollWithOffset(nextLine);
     } // icon3
-    iconGroupB.appendChild(icon3);
+    iconGroupA.appendChild(icon3);
 
     // Append the icon div as a sibling to the image's wrapper div
     iconContainer.append(iconGroupA);
-    iconContainer.append(iconGroupB);
-    iconContainer.append(iconGroupC);
     wrapperDiv.append(iconContainer);
+    applyMediaAlignToWrapper(wrapperDiv, getMediaAlign(mediaType));
+    applyMediaSizeToElement(img, getMediaSize(mediaType));
 } // enhanceWithImageButtons
 
 function escapeHtml(text) {
@@ -1393,60 +1673,7 @@ function openNote(id) {
                 })(summary);
             }
 
-            function convertNotesToDetails(inputText) {
-                const lines = inputText.split('\n');
-                const outputLines = [];
-                let i = 0;
-
-                while (i < lines.length) {
-                    const line = lines[i];
-                    const noteMatch = line.match(/^>\s*\[!note\]\s*(.*)$/i);
-
-                    if (noteMatch) {
-                        // Start of a note block
-                        const summaryText = noteMatch[1].trim();
-                        const contentLines = [];
-
-                        i++;
-                        // Collect the content lines that start with '>'
-                        while (i < lines.length && lines[i].startsWith('>')) {
-                            const contentLine = lines[i].replace(/^>\s*/, ''); // Remove '>' and possible spaces
-                            contentLines.push(contentLine);
-                            i++;
-                        }
-
-                        let content = contentLines.join('\n');
-                        // var md = window.markdownit({
-                        //     html: true,
-                        //     linkify: true
-                        // }).use(window.MarkdownItLatex)
-                        //     .use(window.markdownItAnchor);
-                        content = md.render(content);
-
-                        // Highlight code blocks
-                        try {
-                            content = hljs.highlight(content).value;
-                        } catch(e) {
-                            console.log("Error highlighting code blocks", e);
-                        }
-
-                        let detailsHtml = `\n<details>\n<summary>${summaryText}</summary>\n<div class="border ml-3 p-1">${content}<br/></div>\n</details>\n`;
-                        // detailsHtml = detailsHtml.replaceAll("\n", "<br/>");
-
-                        outputLines.push(detailsHtml);
-                        outputLines.push("\n");
-                        // console.log("**************");
-                        console.log({detailsHtml});
-                    } else {
-                        outputLines.push(line);
-                        i++;
-                    }
-                }
-
-                return outputLines.join('\n');
-            }  // convertNotesToDetails
-
-            summary = convertNotesToDetails(summary);
+            summary = convertNotesToDetails(summary, md);
             
             // Add your text transformations here
             if(summary) {
@@ -2199,7 +2426,7 @@ async function renderDecryptedContent(decryptedContent, title, summaryInnerEl, f
     processedContent = processedContent.replace(/~~([^~]+)~~/g, '<del>$1</del>');
 
     // Convert Obsidian notes to details
-    processedContent = convertNotesToDetails(processedContent);
+    processedContent = convertNotesToDetails(processedContent, md);
 
     // Apply center layout if requested
     if(frontmatterProps?.brain_layout === "center") {
@@ -2498,7 +2725,16 @@ function youtubePosterUrl(validatedID, anchor) {
         const poster = noteImagePosterUrl(chosen);
         if (poster) return poster;
     }
-    return "https://i.ytimg.com/vi/" + validatedID + "/hqdefault.jpg";
+    return "https://i.ytimg.com/vi/" + validatedID + "/hq720.jpg";
+}
+
+function fallbackYoutubePoster(img) {
+    if (!img || img.dataset.posterFallback === "1") return;
+    const src = img.getAttribute("src") || "";
+    if (src.indexOf("/hq720.jpg") === -1) return;
+    if (img.naturalWidth > 120) return;
+    img.dataset.posterFallback = "1";
+    img.src = src.replace("/hq720.jpg", "/mqdefault.jpg");
 }
 
 function youtubeEmbedHtml(validatedID, anchor) {
@@ -2509,7 +2745,9 @@ function youtubeEmbedHtml(validatedID, anchor) {
     const label = start > 0 ? ("Play video from " + start + " seconds") : "Play video";
     return '<div class="responsive-iframe-container" data-youtube-embed="' + autoplay + '">' +
         '<button type="button" class="youtube-facade" aria-label="' + label + '">' +
-        '<img class="youtube-facade-poster" src="' + poster + '" alt="">' +
+        '<img class="youtube-facade-poster" src="' + poster + '" alt=""' +
+        (poster.indexOf("/hq720.jpg") !== -1 ? ' onerror="fallbackYoutubePoster(this)" onload="fallbackYoutubePoster(this)"' : "") +
+        ">" +
         '<span class="youtube-facade-play" aria-hidden="true"></span>' +
         "</button></div>";
 }
@@ -2529,37 +2767,68 @@ function bindYoutubeFacades(root) {
     });
 }
 
-// Helper function - extract from existing code if needed
-function convertNotesToDetails(inputText) {
-    const lines = inputText.split('\n');
+function escapeCalloutText(text) {
+    return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+// Obsidian callouts: > [!note] Title, > [!info] Title, and the other common types.
+// A trailing - starts collapsed; a trailing + starts open and foldable.
+function convertNotesToDetails(inputText, md) {
+    const lines = String(inputText || "").split("\n");
     const outputLines = [];
     let i = 0;
+    const calloutRe = /^>\s*\[!([A-Za-z0-9_-]+)\]([+-]?)\s*(.*)$/;
 
     while (i < lines.length) {
         const line = lines[i];
-        const noteMatch = line.match(/^>\s*\[!note\]\s*(.*)$/i);
+        const calloutMatch = line.match(calloutRe);
 
-        if (noteMatch) {
-            const summaryText = noteMatch[1].trim();
-            const contentLines = [];
-
-            i++;
-            while (i < lines.length && lines[i].startsWith('>')) {
-                const contentLine = lines[i].replace(/^>\s*/, '');
-                contentLines.push(contentLine);
-                i++;
-            }
-
-            let content = contentLines.join('\n');
-            const detailsHtml = `<details><summary>${summaryText}</summary>\n\n${content}\n\n</details>`;
-            outputLines.push(detailsHtml);
-        } else {
+        if (!calloutMatch) {
             outputLines.push(line);
             i++;
+            continue;
         }
+
+        const type = calloutMatch[1].toLowerCase();
+        // A plain [!note] is this app's collapsible section, so it starts collapsed.
+        const fold = calloutMatch[2] || (type === "note" ? "-" : "");
+        let title = (calloutMatch[3] || "").trim();
+        if (!title) title = type.charAt(0).toUpperCase() + type.slice(1);
+
+        i++;
+        const contentLines = [];
+        while (i < lines.length && lines[i].startsWith(">")) {
+            contentLines.push(lines[i].replace(/^>\s?/, "").replace(/\s+$/, ""));
+            i++;
+        }
+
+        const body = contentLines.join("\n").trim();
+        const titleHtml = md ? md.renderInline(title) : escapeCalloutText(title);
+        const typeClass = "callout callout-" + type.replace(/[^a-z0-9_-]/g, "");
+
+        if (fold === "-" || fold === "+") {
+            outputLines.push(
+                '<details class="' + typeClass + '"' + (fold === "+" ? " open" : "") + ">" +
+                '<summary class="callout-title">' + titleHtml + "</summary>" +
+                '<div class="callout-body">\n\n' + body + "\n\n</div>" +
+                "</details>"
+            );
+        } else {
+            outputLines.push(
+                '<div class="' + typeClass + '">' +
+                '<div class="callout-title">' + titleHtml + "</div>" +
+                '<div class="callout-body">\n\n' + body + "\n\n</div>" +
+                "</div>"
+            );
+        }
+        outputLines.push("");
     }
 
-    return outputLines.join('\n');
+    return outputLines.join("\n");
 }
 
 /**

@@ -205,7 +205,9 @@ openNote() → fetchMarkdown() → renderWithMarkdownIt() → enhanceContent()
 
 ### Enhanced Markdown Support
 - **Internal Links**: `[[Topic Title]]` for navigation between notes
-- **Collapsible Sections**: `> [!note] HEADING` syntax
+- **Collapsible Sections**: `> [!note] HEADING` syntax (starts collapsed; `[!note]+` starts open)
+- **Callouts**: `> [!info] TITLE`, `[!tip]`, `[!warning]`, `[!danger]` and other Obsidian types render as colored boxes; add `-` or `+` to make them foldable
+- **Media Size and Alignment**: Buttons beside each image or video set the size and alignment for all images or all videos, saved in localStorage
 - **Math Equations**: KaTeX support with `$E = mc^2$` syntax
 - **Heading Indentation**: Visual hierarchy with `<<<` reset markers
 - **Highlight Syntax**: `==text==` renders as highlighted text (yellow background)
