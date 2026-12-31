@@ -24,15 +24,17 @@ body {
   .container {
     margin: 0;
     padding: 0;
-    width: 100vw;
+    width: 100%;
+    max-width: 100%;
   }
 
   .card {
-    width: 100vw;
+    width: 100%;
+    max-width: 100%;
   }
 
   .card-body {
-    padding: 20px 0;
+    padding: 12px 0;
   }
 
   #old .contents,
@@ -41,7 +43,7 @@ body {
   }
 
   .contents {
-    font-size: .7rem;
+    font-size: 1rem;
   }
 }
 /* Typography Hierarchy */
@@ -115,8 +117,9 @@ body {
 
 @media screen and (max-width: 720px) {
   #summary-title {
-    max-height: 1.7rem !important;
-    overflow-y: scroll !important;
+    max-height: none !important;
+    overflow: visible !important;
+    white-space: normal;
   }
 }
 #summary-title-wrapper:has(#mobile-tap.active) #summary-title-inner {
@@ -412,28 +415,28 @@ body {
 
 @media screen and (max-width: 768px) {
   .indent-level-1 {
-    margin-left: 0.75rem;
-    padding-left: 0.5rem;
+    margin-left: 0.4rem;
+    padding-left: 0.4rem;
   }
 
   .indent-level-2 {
-    margin-left: 1.5rem;
-    padding-left: 0.5rem;
+    margin-left: 0.8rem;
+    padding-left: 0.4rem;
   }
 
   .indent-level-3 {
-    margin-left: 2.25rem;
-    padding-left: 0.5rem;
+    margin-left: 1.2rem;
+    padding-left: 0.4rem;
   }
 
   .indent-level-4 {
-    margin-left: 3rem;
-    padding-left: 0.5rem;
+    margin-left: 1.6rem;
+    padding-left: 0.4rem;
   }
 
   .indent-level-5 {
-    margin-left: 3.75rem;
-    padding-left: 0.5rem;
+    margin-left: 2rem;
+    padding-left: 0.4rem;
   }
 }
 /* Fieldset layout */
@@ -1858,7 +1861,10 @@ button {
 
 @media screen and (max-width: 768px) {
   #side-a {
-    width: calc(100vw - 25px);
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    box-sizing: border-box;
   }
 }
 #side-b {
@@ -1867,7 +1873,10 @@ button {
 
 @media screen and (max-width: 768px) {
   #side-b {
-    width: 100vw;
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    box-sizing: border-box;
   }
 }
 /* Table Styling */
@@ -2875,4 +2884,150 @@ html[data-mode="night"] .latest-notes__menu button:focus-visible {
 
 body.toc-panel-open .theme-controls {
   right: calc(142px + var(--toc-panel-width));
+}
+
+/* Mobile layout: use the full column, keep titles readable, and stop sideways scrolling. */
+@media screen and (max-width: 768px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  #side-a,
+  #side-b,
+  .card-body {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    box-sizing: border-box;
+  }
+
+  #side-a > div:first-child {
+    transform: none !important;
+    max-width: 100%;
+  }
+
+  #summary-left-bar {
+    display: none;
+  }
+
+  #summary-outer {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  #summary-inner {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #summary-title-wrapper,
+  #summary-title-inner {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #summary-title-inner {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.4rem 0.5rem;
+    padding-right: 0.35rem;
+  }
+
+  #summary-title {
+    flex: 1 1 calc(100% - 4.75rem);
+    min-width: 0;
+    max-height: none !important;
+    overflow: visible !important;
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  #learning-complete,
+  #practice-open,
+  #jump-to-note-wrapper {
+    order: 5;
+  }
+
+  #summary-collapser {
+    margin-left: 0;
+  }
+
+  #summary-title-inner {
+    padding-right: 3.75rem;
+  }
+
+  #explore-curriculum {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #explore-header {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0.75rem 4.25rem 0.75rem 0.85rem !important;
+  }
+
+  #explorer,
+  #topics-list,
+  #search-container,
+  #searcher-input {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #topics-list .name {
+    padding-right: 3.5rem;
+    box-sizing: border-box;
+  }
+
+  .theme-controls {
+    position: absolute;
+    top: 46px;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - 24px);
+  }
+
+  #bottom-bar {
+    max-width: 100%;
+    left: 0;
+    right: 0;
+  }
+
+  body.toc-panel-open .toc-button,
+  body.toc-panel-open .mindmap-button,
+  body.toc-panel-open .private-auth-button {
+    right: 10px;
+  }
+
+  body.toc-panel-open .mindmap-button,
+  body.toc-panel-open .private-auth-button {
+    right: 62px;
+  }
+
+  body.toc-panel-open #corner-controls {
+    right: 10px;
+  }
+
+  body.toc-panel-open .theme-controls {
+    right: auto;
+    left: 50%;
+  }
+
+  body.toc-panel-open #bottom-bar,
+  body.toc-panel-open .scroll-arrows {
+    right: 0;
+  }
+
+  #toc {
+    padding-top: 140px;
+  }
 }

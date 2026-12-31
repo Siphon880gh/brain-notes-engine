@@ -604,12 +604,12 @@ function createTocCollapseToolbar() {
     const toolbar = document.createElement("div");
     toolbar.className = "toc-collapse-toolbar";
 
-    const collapseAll = createTocCollapseButton("fa-compress-alt", "Collapse all headings", () => {
+    const collapseAll = createTocCollapseButton("fa-compress", "Collapse all headings", () => {
         setHeadingScopeCollapsed(collectAllCollapsibleHeadings(), true);
     });
     collapseAll.dataset.tocAll = "collapse";
 
-    const expandAll = createTocCollapseButton("fa-expand-alt", "Expand all headings", () => {
+    const expandAll = createTocCollapseButton("fa-expand", "Expand all headings", () => {
         setHeadingScopeCollapsed(collectAllCollapsibleHeadings(), false);
     });
     expandAll.dataset.tocAll = "expand";

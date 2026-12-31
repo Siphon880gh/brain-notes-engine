@@ -128,6 +128,11 @@ html[data-theme="soft-cards"] body.toc-panel-open #corner-controls {
   right: calc(18px + var(--toc-panel-width));
   transition: right 0.35s ease;
 }
+@media screen and (max-width: 768px) {
+  html[data-theme="soft-cards"] body.toc-panel-open #corner-controls {
+    right: 10px;
+  }
+}
 
 /* Soft card shell around explore */
 html[data-theme="soft-cards"] .card.card-primary {
