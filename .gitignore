@@ -8,16 +8,13 @@ cachedLatestNotes.json
 cachedRes*.br
 cachedRes*.gz
 
-# Same front-end that's polymorphic to different note collections
-env/config.json
-env/description-meta.php
-env/description-must.php
-env/description.php
-env/dir-snippets.php
-env/icons.js
-env/title-long.php
-env/title.php
-env/url-update-log.php
+# Checkout env copied from env/templates-* by npm run build-*.
+# These files are local switch state. Never commit an env switch.
+# Keep env/templates-* and env/all/pcregrep.php.sample tracked.
+/env/*
+!/env/templates-*/
+!/env/all/
+/env/all/pcregrep.php
 
 # Backups
 backups/
@@ -34,8 +31,9 @@ node_modules/
 out/
 *.env
 .env-password.php
-env/all/pcregrep.php
 **/*(SUPERPRIVATE)*.md
+
+curriculum/
 
 # Rate-limit counter files (one JSON per IP hash). See README - Throttle Note Requests.md.
 temp/throttle/

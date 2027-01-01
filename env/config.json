@@ -1,8 +1,0 @@
-{
-    "theme": "classic",
-    "showThemeSwitcher": false,
-    "showNightDaySwitcher": true,
-    "checkoutLatestNotes": true,
-    "checkoutLatestGit": true,
-    "latestNotesSkip": ["^AGENTS\\.md$", "^SKILL\\.md$"]
-}

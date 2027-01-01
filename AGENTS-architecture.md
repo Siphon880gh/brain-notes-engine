@@ -65,6 +65,8 @@ npm run build-healthbrain # Same process for health notes
 npm run build-homebrain   # Same process for home economics notes
 ```
 
+The build copies `env/templates-<brain>/` into the checkout files at the top of `env/`. Those checkout files are gitignored. Never commit an env switch.
+
 ## Core Components
 
 ### Main Application (`index.php` - ~480 lines) [MEDIUM - consider targeted search]
@@ -118,7 +120,7 @@ devbrain/
 │   ├── templates-bizbrain/  # Business notes config
 │   ├── templates-healthbrain/ # Health notes config
 │   └── templates-homebrain/   # Home Economics notes config
-├── curriculum/              # Markdown notes (separate repo)
+├── curriculum/              # Markdown notes (separate repo, gitignored in the viewer)
 └── future-*/               # Planned features (game modes, progress tracking)
 ```
 

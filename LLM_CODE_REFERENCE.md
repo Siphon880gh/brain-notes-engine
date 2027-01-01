@@ -72,6 +72,10 @@ env/templates-{devbrain,3dbrain,bizbrain,healthbrain,homebrain}/
 └── urls.json          # Repository URLs for "what's changed" links
 ```
 
+`npm run build-<brain>` copies that brain's template into the checkout files at the top of `env/`. Those checkout files are gitignored. Commit template changes under `env/templates-*/`.
+
+Never commit an env switch. Deploy rebuilds env automatically: `npm run pull-brains` and `npm run deploy` run `npm run build-<brain>`, which copies the matching template into `env/`. That happens whether or not the checkout env files were saved or committed. Do not make a commit whose purpose is switching this checkout to another brain.
+
 ### File Structure (Key Components)
 ```
 devbrain/
@@ -106,7 +110,7 @@ devbrain/
 │       ├── game.js          # Game mode functionality (~600 lines)
 │       └── modal.js         # Modal system management (~27 lines)
 ├── env/                     # Multi-brain templates and configuration
-├── curriculum/              # Markdown notes (separate repository)
+├── curriculum/              # Markdown notes (separate repository, gitignored in the viewer)
 └── future-*/               # Planned features (game modes, progress tracking)
 ```
 
@@ -245,6 +249,8 @@ npm run build-bizbrain    # Business notes variant
 npm run build-healthbrain # Health notes variant
 npm run build-homebrain   # Home Economics notes variant
 ```
+
+Never commit the copied checkout files in `env/`. An env switch happens automatically on deploy. Those files do not need to be saved or committed.
 
 ## Performance Considerations
 
